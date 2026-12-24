@@ -1,0 +1,21 @@
+{
+  "name": "motion-studio-renderer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "node ../motion/cli.mjs ../motion/demo.json src/Video.tsx",
+    "studio": "remotion studio",
+    "render": "remotion render Motion out/motion.mp4",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "remotion": "4.0.551",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.8",
+    "typescript": "5.9.3"
+  }
+}

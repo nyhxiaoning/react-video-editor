@@ -158,6 +158,9 @@ export default function Header() {
                 </DropdownMenuPortal>
               </DropdownMenuSub>
               <DropdownMenuSeparator />
+              <DropdownMenuItem asChild className="text-xs">
+                <a href="/motion">Motion Studio · 动效工作台</a>
+              </DropdownMenuItem>
               <DropdownMenuItem className="text-xs" onClick={handleNewProject}>
                 <span>New Project</span>
               </DropdownMenuItem>

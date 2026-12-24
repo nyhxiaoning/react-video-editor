@@ -1,0 +1,180 @@
+{
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "background": "#20252a"
+  },
+  "duration": 3600,
+  "layers": [
+    {
+      "id": "Edition",
+      "type": "text",
+      "x": 76,
+      "y": 70,
+      "width": 500,
+      "height": 60,
+      "text": "MOTION STUDIES    /    VOL. 01",
+      "fontSize": 22,
+      "color": "#c8f47a"
+    },
+    {
+      "id": "Title",
+      "type": "text",
+      "x": 70,
+      "y": 221,
+      "width": 650,
+      "height": 310,
+      "text": "Orbital\nstudies.",
+      "fontSize": 128,
+      "color": "#faf6e9"
+    },
+    {
+      "id": "Caption",
+      "type": "text",
+      "x": 76,
+      "y": 618,
+      "width": 650,
+      "height": 35,
+      "text": "FIG. 01     /     KINETIC GEOMETRY",
+      "fontSize": 21,
+      "color": "#c6cbc4"
+    },
+    {
+      "id": "Orbit 1",
+      "type": "circle",
+      "x": 700,
+      "y": 145,
+      "width": 440,
+      "height": 440,
+      "fill": "#c8f47a"
+    },
+    {
+      "id": "Orbit 2",
+      "type": "circle",
+      "x": 747,
+      "y": 175,
+      "width": 379,
+      "height": 379,
+      "fill": "#20252a"
+    },
+    {
+      "id": "Orbit 3",
+      "type": "circle",
+      "x": 794,
+      "y": 205,
+      "width": 318,
+      "height": 318,
+      "fill": "#c8f47a"
+    },
+    {
+      "id": "Orbit 4",
+      "type": "circle",
+      "x": 841,
+      "y": 235,
+      "width": 257,
+      "height": 257,
+      "fill": "#20252a"
+    },
+    {
+      "id": "Orbit 5",
+      "type": "circle",
+      "x": 888,
+      "y": 265,
+      "width": 196,
+      "height": 196,
+      "fill": "#ffad83"
+    },
+    {
+      "id": "Orbit 6",
+      "type": "circle",
+      "x": 935,
+      "y": 295,
+      "width": 135,
+      "height": 135,
+      "fill": "#20252a"
+    }
+  ],
+  "animations": [
+    {
+      "id": "Orbit drift",
+      "targets": [
+        "Orbit 1",
+        "Orbit 2",
+        "Orbit 3",
+        "Orbit 4",
+        "Orbit 5",
+        "Orbit 6"
+      ],
+      "start": 200,
+      "duration": 1400,
+      "ease": "inOutSine",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": -68
+        },
+        "x": {
+          "from": 0,
+          "to": -42
+        }
+      },
+      "stagger": {
+        "step": 90,
+        "from": "center"
+      }
+    },
+    {
+      "id": "Title rise",
+      "targets": [
+        "Title",
+        "Caption"
+      ],
+      "start": 0,
+      "duration": 950,
+      "ease": "outCubic",
+      "props": {
+        "y": {
+          "from": 28,
+          "to": 0
+        },
+        "opacity": {
+          "from": 0.78,
+          "to": 1
+        }
+      },
+      "stagger": {
+        "step": 120,
+        "from": "first"
+      }
+    },
+    {
+      "id": "Orbit return",
+      "targets": [
+        "Orbit 1",
+        "Orbit 2",
+        "Orbit 3",
+        "Orbit 4",
+        "Orbit 5",
+        "Orbit 6"
+      ],
+      "start": 2150,
+      "duration": 900,
+      "ease": "inOutCubic",
+      "props": {
+        "y": {
+          "from": -68,
+          "to": 0
+        },
+        "x": {
+          "from": -42,
+          "to": 0
+        }
+      },
+      "stagger": {
+        "step": 70,
+        "from": "last"
+      }
+    }
+  ]
+}

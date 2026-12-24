@@ -1,0 +1,237 @@
+{
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "background": "#0a1320"
+  },
+  "duration": 5200,
+  "layers": [
+    { "id": "L0-外框线", "type": "rect", "x": 28, "y": 22, "width": 1224, "height": 676, "fill": "#224268" },
+    { "id": "L0-内腔底板", "type": "rect", "x": 30, "y": 24, "width": 1220, "height": 672, "fill": "#0a1320" },
+    { "id": "L0-内框线", "type": "rect", "x": 38, "y": 32, "width": 1204, "height": 656, "fill": "#142740" },
+    { "id": "L0-内腔工作区", "type": "rect", "x": 39, "y": 33, "width": 1202, "height": 654, "fill": "#0a1320" },
+
+    { "id": "L0-网格纵线A", "type": "rect", "x": 240, "y": 34, "width": 1, "height": 652, "fill": "#112238" },
+    { "id": "L0-网格纵线B", "type": "rect", "x": 440, "y": 34, "width": 1, "height": 652, "fill": "#112238" },
+    { "id": "L0-网格纵线C", "type": "rect", "x": 840, "y": 34, "width": 1, "height": 652, "fill": "#112238" },
+    { "id": "L0-网格纵线D", "type": "rect", "x": 1040, "y": 34, "width": 1, "height": 652, "fill": "#112238" },
+    { "id": "L0-网格横线A", "type": "rect", "x": 40, "y": 190, "width": 1200, "height": 1, "fill": "#112238" },
+    { "id": "L0-网格横线B", "type": "rect", "x": 40, "y": 530, "width": 1200, "height": 1, "fill": "#112238" },
+    { "id": "L0-纵轴基准线", "type": "rect", "x": 639, "y": 42, "width": 2, "height": 636, "fill": "#224a75" },
+    { "id": "L0-横轴基准线", "type": "rect", "x": 56, "y": 365, "width": 1168, "height": 2, "fill": "#224a75" },
+
+    { "id": "L1-左翼根整流罩", "type": "rect", "x": 546, "y": 298, "width": 54, "height": 112, "fill": "#275180" },
+    { "id": "L1-右翼根整流罩", "type": "rect", "x": 680, "y": 298, "width": 54, "height": 112, "fill": "#275180" },
+    { "id": "L1-左后掠主翼", "type": "rect", "x": 218, "y": 326, "width": 382, "height": 64, "fill": "#2d5f94" },
+    { "id": "L1-右后掠主翼", "type": "rect", "x": 680, "y": 326, "width": 382, "height": 64, "fill": "#2d5f94" },
+    { "id": "L2-左翼主梁", "type": "rect", "x": 224, "y": 352, "width": 374, "height": 6, "fill": "#5fb4ff" },
+    { "id": "L2-右翼主梁", "type": "rect", "x": 682, "y": 352, "width": 374, "height": 6, "fill": "#5fb4ff" },
+    { "id": "L2-左前缘缝翼1", "type": "rect", "x": 224, "y": 318, "width": 116, "height": 7, "fill": "#79c0ff" },
+    { "id": "L2-左前缘缝翼2", "type": "rect", "x": 348, "y": 318, "width": 116, "height": 7, "fill": "#79c0ff" },
+    { "id": "L2-左前缘缝翼3", "type": "rect", "x": 472, "y": 318, "width": 112, "height": 7, "fill": "#79c0ff" },
+    { "id": "L2-右前缘缝翼1", "type": "rect", "x": 696, "y": 318, "width": 112, "height": 7, "fill": "#79c0ff" },
+    { "id": "L2-右前缘缝翼2", "type": "rect", "x": 816, "y": 318, "width": 116, "height": 7, "fill": "#79c0ff" },
+    { "id": "L2-右前缘缝翼3", "type": "rect", "x": 940, "y": 318, "width": 116, "height": 7, "fill": "#79c0ff" },
+    { "id": "L2-左内侧襟翼", "type": "rect", "x": 438, "y": 392, "width": 146, "height": 12, "fill": "#a5d6ff" },
+    { "id": "L2-左外侧副翼", "type": "rect", "x": 244, "y": 392, "width": 182, "height": 10, "fill": "#79c0ff" },
+    { "id": "L2-右内侧襟翼", "type": "rect", "x": 696, "y": 392, "width": 146, "height": 12, "fill": "#a5d6ff" },
+    { "id": "L2-右外侧副翼", "type": "rect", "x": 854, "y": 392, "width": 182, "height": 10, "fill": "#79c0ff" },
+    { "id": "L2-左翼尖小翼", "type": "rect", "x": 186, "y": 304, "width": 34, "height": 90, "fill": "#ffb454" },
+    { "id": "L2-右翼尖小翼", "type": "rect", "x": 1060, "y": 304, "width": 34, "height": 90, "fill": "#ffb454" },
+    { "id": "L2-左翼尖航行灯", "type": "circle", "x": 182, "y": 302, "width": 12, "height": 12, "fill": "#ff5c5c" },
+    { "id": "L2-右翼尖航行灯", "type": "circle", "x": 1086, "y": 302, "width": 12, "height": 12, "fill": "#56e39f" },
+
+    { "id": "L2-左发动机吊架", "type": "rect", "x": 412, "y": 304, "width": 26, "height": 34, "fill": "#9cb3c9" },
+    { "id": "L2-左涡扇外涵道", "type": "circle", "x": 382, "y": 230, "width": 86, "height": 86, "fill": "#407ab3" },
+    { "id": "L2-左涡扇进气唇口", "type": "circle", "x": 388, "y": 236, "width": 74, "height": 74, "fill": "#9cb3c9" },
+    { "id": "L2-左涡扇内腔", "type": "circle", "x": 394, "y": 242, "width": 62, "height": 62, "fill": "#0a1320" },
+    { "id": "L2-左涡扇叶片A", "type": "rect", "x": 422, "y": 245, "width": 6, "height": 56, "fill": "#c8f47a" },
+    { "id": "L2-左涡扇叶片B", "type": "rect", "x": 397, "y": 270, "width": 56, "height": 6, "fill": "#c8f47a" },
+    { "id": "L2-左涡扇叶片C", "type": "rect", "x": 422, "y": 245, "width": 6, "height": 56, "fill": "#98d854" },
+    { "id": "L2-左涡扇整流锥", "type": "circle", "x": 415, "y": 263, "width": 20, "height": 20, "fill": "#ffb454" },
+
+    { "id": "L2-右发动机吊架", "type": "rect", "x": 842, "y": 304, "width": 26, "height": 34, "fill": "#9cb3c9" },
+    { "id": "L2-右涡扇外涵道", "type": "circle", "x": 812, "y": 230, "width": 86, "height": 86, "fill": "#407ab3" },
+    { "id": "L2-右涡扇进气唇口", "type": "circle", "x": 818, "y": 236, "width": 74, "height": 74, "fill": "#9cb3c9" },
+    { "id": "L2-右涡扇内腔", "type": "circle", "x": 824, "y": 242, "width": 62, "height": 62, "fill": "#0a1320" },
+    { "id": "L2-右涡扇叶片A", "type": "rect", "x": 852, "y": 245, "width": 6, "height": 56, "fill": "#c8f47a" },
+    { "id": "L2-右涡扇叶片B", "type": "rect", "x": 827, "y": 270, "width": 56, "height": 6, "fill": "#c8f47a" },
+    { "id": "L2-右涡扇叶片C", "type": "rect", "x": 852, "y": 245, "width": 6, "height": 56, "fill": "#98d854" },
+    { "id": "L2-右涡扇整流锥", "type": "circle", "x": 845, "y": 263, "width": 20, "height": 20, "fill": "#ffb454" },
+
+    { "id": "L1-机身主外壳", "type": "rect", "x": 592, "y": 144, "width": 96, "height": 432, "fill": "#dcebfa" },
+    { "id": "L1-机身内部桁架腔", "type": "rect", "x": 600, "y": 162, "width": 80, "height": 396, "fill": "#14263d" },
+    { "id": "L1-机头雷达罩", "type": "circle", "x": 592, "y": 90, "width": 96, "height": 106, "fill": "#edf5ff" },
+    { "id": "L2-空速管", "type": "rect", "x": 638, "y": 72, "width": 4, "height": 20, "fill": "#ffb454" },
+    { "id": "L2-驾驶舱中窗", "type": "rect", "x": 624, "y": 114, "width": 32, "height": 14, "fill": "#5fb4ff" },
+    { "id": "L2-驾驶舱左窗", "type": "rect", "x": 604, "y": 118, "width": 16, "height": 12, "fill": "#3c8ce0" },
+    { "id": "L2-驾驶舱右窗", "type": "rect", "x": 660, "y": 118, "width": 16, "height": 12, "fill": "#3c8ce0" },
+
+    { "id": "L2-隔框1", "type": "rect", "x": 596, "y": 198, "width": 88, "height": 3, "fill": "#5fb4ff" },
+    { "id": "L2-隔框2", "type": "rect", "x": 596, "y": 248, "width": 88, "height": 3, "fill": "#5fb4ff" },
+    { "id": "L2-隔框3", "type": "rect", "x": 596, "y": 298, "width": 88, "height": 3, "fill": "#5fb4ff" },
+    { "id": "L2-隔框4", "type": "rect", "x": 596, "y": 420, "width": 88, "height": 3, "fill": "#5fb4ff" },
+    { "id": "L2-隔框5", "type": "rect", "x": 596, "y": 470, "width": 88, "height": 3, "fill": "#5fb4ff" },
+    { "id": "L2-隔框6", "type": "rect", "x": 596, "y": 520, "width": 88, "height": 3, "fill": "#5fb4ff" },
+    { "id": "L2-中央翼盒", "type": "rect", "x": 606, "y": 324, "width": 68, "height": 74, "fill": "#275180" },
+    { "id": "L2-机背卫星天线", "type": "rect", "x": 635, "y": 220, "width": 10, "height": 24, "fill": "#ffb454" },
+    { "id": "L2-前起落架舱门", "type": "rect", "x": 626, "y": 152, "width": 28, "height": 34, "fill": "#2f5785" },
+    { "id": "L2-APU尾喷口", "type": "rect", "x": 628, "y": 576, "width": 24, "height": 22, "fill": "#9cb3c9" },
+
+    { "id": "L1-左水平尾翼", "type": "rect", "x": 490, "y": 532, "width": 118, "height": 32, "fill": "#407ab3" },
+    { "id": "L1-右水平尾翼", "type": "rect", "x": 672, "y": 532, "width": 118, "height": 32, "fill": "#407ab3" },
+    { "id": "L2-左升降舵", "type": "rect", "x": 494, "y": 566, "width": 110, "height": 7, "fill": "#79c0ff" },
+    { "id": "L2-右升降舵", "type": "rect", "x": 676, "y": 566, "width": 110, "height": 7, "fill": "#79c0ff" },
+    { "id": "L1-垂直尾翼", "type": "rect", "x": 632, "y": 484, "width": 16, "height": 122, "fill": "#ffb454" },
+
+    { "id": "L3-翼展尺寸线", "type": "rect", "x": 186, "y": 150, "width": 908, "height": 1, "fill": "#4a7eb5" },
+    { "id": "L3-翼展左界线", "type": "rect", "x": 186, "y": 140, "width": 1, "height": 160, "fill": "#4a7eb5" },
+    { "id": "L3-翼展右界线", "type": "rect", "x": 1094, "y": 140, "width": 1, "height": 160, "fill": "#4a7eb5" },
+    { "id": "L3-翼展标注", "type": "text", "x": 720, "y": 128, "width": 220, "height": 20, "text": "SPAN: 60,120 MM (±0.5)", "fontSize": 13, "color": "#79c0ff" },
+    { "id": "L3-左上角编号", "type": "text", "x": 58, "y": 48, "width": 500, "height": 22, "text": "DWG NO. AC-787-ASM  /  SCALE 1:120  /  3RD ANGLE PROJ", "fontSize": 14, "color": "#5fb4ff" },
+    { "id": "L3-主标题", "type": "text", "x": 58, "y": 72, "width": 500, "height": 38, "text": "双发涡扇客机结构制造图", "fontSize": 26, "color": "#eef6ff" },
+    { "id": "L3-参数标注", "type": "text", "x": 58, "y": 576, "width": 380, "height": 96, "text": "[01] WING SWEEP: 32.2 DEG  /  TI-6AL-4V SPAR\n[02] BYPASS RATIO: 10:1  /  THRUST: 320 KN ×2\n[03] CABIN PRESS: 8.6 PSI  /  CFRP FUSELAGE", "fontSize": 13, "color": "#8cb4dc" },
+    { "id": "L3-图签框", "type": "rect", "x": 888, "y": 586, "width": 334, "height": 84, "fill": "#112033" },
+    { "id": "L3-图签分隔线", "type": "rect", "x": 888, "y": 616, "width": 334, "height": 1, "fill": "#2d5580" },
+    { "id": "L3-图签文字", "type": "text", "x": 904, "y": 594, "width": 304, "height": 72, "text": "AIRFRAME CAD BLUEPRINT · REV 4.5\nMATL: CFRP / AL-LI 2099\nTOL: ±0.05MM  |  APPROVED MFG", "fontSize": 13, "color": "#c8f47a" }
+  ],
+  "animations": [
+    {
+      "id": "L0-基准网格展开",
+      "targets": ["L0-纵轴基准线", "L0-横轴基准线", "L0-网格纵线A", "L0-网格纵线B", "L0-网格纵线C", "L0-网格纵线D", "L0-网格横线A", "L0-网格横线B"],
+      "start": 0,
+      "duration": 650,
+      "ease": "outExpo",
+      "props": {
+        "scale": { "from": 0.2, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 45, "from": "center" }
+    },
+    {
+      "id": "L1-机身主结构合拢",
+      "targets": ["L1-机身主外壳", "L1-机身内部桁架腔", "L1-机头雷达罩", "L2-空速管", "L2-驾驶舱中窗", "L2-驾驶舱左窗", "L2-驾驶舱右窗", "L2-中央翼盒", "L2-APU尾喷口"],
+      "start": 280,
+      "duration": 880,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": -110, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 65, "from": "center" }
+    },
+    {
+      "id": "L2-机身隔框与天线装配",
+      "targets": ["L2-隔框1", "L2-隔框2", "L2-隔框3", "L2-隔框4", "L2-隔框5", "L2-隔框6", "L2-机背卫星天线", "L2-前起落架舱门"],
+      "start": 860,
+      "duration": 620,
+      "ease": "outQuad",
+      "props": {
+        "scale": { "from": 0.25, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 55, "from": "first" }
+    },
+    {
+      "id": "L1-左翼系统对接",
+      "targets": ["L1-左翼根整流罩", "L1-左后掠主翼", "L2-左翼主梁", "L2-左前缘缝翼1", "L2-左前缘缝翼2", "L2-左前缘缝翼3", "L2-左内侧襟翼", "L2-左外侧副翼", "L2-左翼尖小翼", "L2-左翼尖航行灯"],
+      "start": 620,
+      "duration": 960,
+      "ease": "outCubic",
+      "props": {
+        "x": { "from": -140, "to": 0 },
+        "rotate": { "from": -16, "to": -12 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 45, "from": "last" }
+    },
+    {
+      "id": "L1-右翼系统对接",
+      "targets": ["L1-右翼根整流罩", "L1-右后掠主翼", "L2-右翼主梁", "L2-右前缘缝翼1", "L2-右前缘缝翼2", "L2-右前缘缝翼3", "L2-右内侧襟翼", "L2-右外侧副翼", "L2-右翼尖小翼", "L2-右翼尖航行灯"],
+      "start": 620,
+      "duration": 960,
+      "ease": "outCubic",
+      "props": {
+        "x": { "from": 140, "to": 0 },
+        "rotate": { "from": 16, "to": 12 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 45, "from": "last" }
+    },
+    {
+      "id": "L2-双涡扇吊舱装配",
+      "targets": ["L2-左发动机吊架", "L2-左涡扇外涵道", "L2-左涡扇进气唇口", "L2-左涡扇内腔", "L2-左涡扇整流锥", "L2-右发动机吊架", "L2-右涡扇外涵道", "L2-右涡扇进气唇口", "L2-右涡扇内腔", "L2-右涡扇整流锥"],
+      "start": 1260,
+      "duration": 860,
+      "ease": "inOutCubic",
+      "props": {
+        "y": { "from": -75, "to": 0 },
+        "scale": { "from": 0.6, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 42, "from": "center" }
+    },
+    {
+      "id": "L1-尾翼稳定面锁定",
+      "targets": ["L1-左水平尾翼", "L1-右水平尾翼", "L2-左升降舵", "L2-右升降舵", "L1-垂直尾翼"],
+      "start": 1520,
+      "duration": 720,
+      "ease": "outQuart",
+      "props": {
+        "y": { "from": 85, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 75, "from": "first" }
+    },
+    {
+      "id": "L2-涡扇叶片高速运转",
+      "targets": ["L2-左涡扇叶片A", "L2-左涡扇叶片B", "L2-左涡扇叶片C", "L2-右涡扇叶片A", "L2-右涡扇叶片B", "L2-右涡扇叶片C"],
+      "start": 2050,
+      "duration": 2700,
+      "ease": "linear",
+      "props": {
+        "rotate": {
+          "from": 0,
+          "to": 1260,
+          "keyframes": [
+            { "at": 22, "value": 180, "ease": "inQuad" },
+            { "at": 78, "value": 1020, "ease": "linear" }
+          ]
+        },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 30, "from": "first" }
+    },
+    {
+      "id": "L2-襟翼与升降舵偏转测试",
+      "targets": ["L2-左内侧襟翼", "L2-右内侧襟翼", "L2-左升降舵", "L2-右升降舵"],
+      "start": 2650,
+      "duration": 1500,
+      "ease": "inOutSine",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": 0,
+          "keyframes": [
+            { "at": 42, "value": 14, "ease": "outCubic" },
+            { "at": 68, "value": 14, "ease": "linear" }
+          ]
+        }
+      },
+      "stagger": { "step": 40, "from": "first" }
+    },
+    {
+      "id": "L3-尺寸标注与图签显现",
+      "targets": ["L3-翼展尺寸线", "L3-翼展左界线", "L3-翼展右界线", "L3-翼展标注", "L3-参数标注", "L3-图签框", "L3-图签分隔线", "L3-图签文字"],
+      "start": 1950,
+      "duration": 720,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": 18, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 60, "from": "first" }
+    }
+  ]
+}

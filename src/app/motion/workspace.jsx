@@ -14,10 +14,15 @@ import {
   RiContrast2Fill,
   RiArrowDownSLine,
   RiSlideshow3Line,
+  RiLayoutGridLine,
+  RiSparkling2Line,
 } from "@remixicon/react";
 import demo from "../../../motion/demo.json";
+import { getTemplateById, MOTION_TEMPLATES } from "../../../motion/templates/index.mjs";
 import { normalize, toRemotionTSX } from "../../../motion/core.mjs";
 import SourcePanel from "./source-panel";
+import TemplateModal from "./template-modal";
+import AIGenerateModal from "./ai-generate-modal";
 import { AnimationFields, LayerFields, names, marks } from "./fields";
 import { createPreview } from "./preview.mjs";
 import "./studio.css";
@@ -61,6 +66,8 @@ const accents = ["#c5ed94", "#d1b7ed", "#ffb795", "#9ed9df"];
 
 export default function Workspace({ runtimeSource }) {
   const [sourceOpen, setSourceOpen] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const sliderGesture = useRef(null);
   const keepPlaying = useRef(false);
   const [doc, setDoc] = useState(demo);
@@ -317,19 +324,37 @@ export default function Workspace({ runtimeSource }) {
     a.start = Math.max(a.start, ...ends);
     if (change((d) => d.animations.push(a))) select({ type: "animation", id });
   }
+  function loadDocument(nextDoc, nextName, defaultLayerId) {
+    const cloned = structuredClone(nextDoc);
+    normalize(cloned);
+    record(project.current);
+    pause();
+    position.current = 0;
+    replace(cloned);
+    const targetId =
+      defaultLayerId && cloned.layers.some((l) => l.id === defaultLayerId)
+        ? defaultLayerId
+        : cloned.layers.at(-1)?.id;
+    select({ type: "layer", id: targetId });
+    setFilename(nextName);
+  }
+  function loadTemplate(tpl) {
+    loadDocument(tpl.doc, tpl.name, tpl.defaultLayer);
+  }
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("template");
+    if (!id) return;
+    const tpl = getTemplateById(id);
+    if (tpl) loadTemplate(tpl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   async function importFile(e) {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      normalize(data);
-      record(project.current);
-      pause();
-      position.current = 0;
-      replace(data);
-      select({ type: "layer", id: data.layers.at(-1)?.id });
-      setFilename(file.name.replace(/\.json$/i, ""));
+      loadDocument(data, file.name.replace(/\.json$/i, ""));
     } catch (err) {
       setError(err.message);
     }
@@ -397,6 +422,14 @@ export default function Workspace({ runtimeSource }) {
             ref={upload}
             onChange={importFile}
           />
+          <button className="ms-ai-btn" onClick={() => setAiOpen(true)}>
+            <RiSparkling2Line />
+            AI 生成制造图
+          </button>
+          <button onClick={() => setTemplateOpen(true)}>
+            <RiLayoutGridLine />
+            模版库
+          </button>
           <button onClick={() => upload.current.click()}>
             <RiFileUploadLine />
             导入
@@ -464,6 +497,14 @@ export default function Workspace({ runtimeSource }) {
             ))}
           </div>
           <div className="ms-libraryfoot">
+            <button className="ms-library-tpl" onClick={() => setAiOpen(true)}>
+              <RiSparkling2Line />
+              AI 生成机械制造图
+            </button>
+            <button className="ms-library-tpl" onClick={() => setTemplateOpen(true)}>
+              <RiLayoutGridLine />
+              复杂制造图模版 ({MOTION_TEMPLATES.length})
+            </button>
             <a href="/">← 视频剪辑器</a>
           </div>
         </aside>
@@ -706,6 +747,28 @@ export default function Workspace({ runtimeSource }) {
           </div>
         </section>
       </div>
+      <TemplateModal
+        open={templateOpen}
+        onClose={() => setTemplateOpen(false)}
+        onSelectTemplate={loadTemplate}
+        onImportJson={(data, name) => loadDocument(data, name)}
+        onPickFile={() => {
+          setTemplateOpen(false);
+          upload.current?.click();
+        }}
+        onDownloadTemplate={(tpl) =>
+          download(
+            `${tpl.id}.json`,
+            new Blob([JSON.stringify(tpl.doc, null, 2) + "\n"], { type: "application/json" }),
+          )
+        }
+        currentDoc={doc}
+      />
+      <AIGenerateModal
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        onApplyDoc={(nextDoc, nextName) => loadDocument(nextDoc, nextName)}
+      />
     </main>
   );
 }

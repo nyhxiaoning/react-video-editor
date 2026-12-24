@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { normalize, toRemotionTSX } from "./core.mjs";
+import { toAnimeJS } from "./anime-source.mjs";
+import { MOTION_TEMPLATES } from "./templates/index.mjs";
 import { createPreview } from "../src/app/motion/preview.mjs";
 
 const demo = JSON.parse(await readFile(new URL("./demo.json", import.meta.url)));
@@ -136,5 +138,28 @@ test("property keyframes carry local timing and easing through stagger and rever
     const invalid = structuredClone(d);
     invalid.animations[0].props.opacity.keyframes.push(key);
     assert.throws(() => normalize(invalid));
+  }
+});
+
+test("all complex blueprint templates normalize, compile to Remotion/Anime.js, and seek cleanly", () => {
+  assert.ok(MOTION_TEMPLATES.length >= 6);
+  for (const tpl of MOTION_TEMPLATES) {
+    const scene = normalize(tpl.doc);
+    assert.ok(scene.layers.length > 0, `${tpl.id} should have layers`);
+    assert.ok(scene.duration > 0, `${tpl.id} should have positive duration`);
+    const tsx = toRemotionTSX(tpl.doc);
+    assert.match(tsx, /export function MotionVideo/);
+    const mjs = toAnimeJS(tpl.doc, "// runtime");
+    assert.match(mjs, /export function mountMotion/);
+
+    const nodes = new Map(scene.layers.map((l) => [l.id, { style: {} }]));
+    const player = createPreview(scene, nodes, () => {}, () => {});
+    try {
+      for (const time of [0, Math.round(scene.duration * 0.4), scene.duration, 0]) {
+        player.seek(time);
+      }
+    } finally {
+      player.dispose();
+    }
   }
 });

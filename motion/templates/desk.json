@@ -1,0 +1,165 @@
+{
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "background": "#151815"
+  },
+  "duration": 4800,
+  "layers": [
+    { "id": "L0-外框线", "type": "rect", "x": 28, "y": 22, "width": 1224, "height": 676, "fill": "#373f36" },
+    { "id": "L0-内腔底板", "type": "rect", "x": 30, "y": 24, "width": 1220, "height": 672, "fill": "#151815" },
+    { "id": "L0-内框线", "type": "rect", "x": 38, "y": 32, "width": 1204, "height": 656, "fill": "#252b24" },
+    { "id": "L0-工作区", "type": "rect", "x": 39, "y": 33, "width": 1202, "height": 654, "fill": "#151815" },
+    { "id": "L0-中心对称线", "type": "rect", "x": 639, "y": 46, "width": 2, "height": 626, "fill": "#283227" },
+    { "id": "L0-地面基准线", "type": "rect", "x": 150, "y": 586, "width": 980, "height": 2, "fill": "#4b5448" },
+
+    { "id": "L2-左防滑脚垫A", "type": "rect", "x": 276, "y": 578, "width": 28, "height": 8, "fill": "#ffb454" },
+    { "id": "L2-左防滑脚垫B", "type": "rect", "x": 396, "y": 578, "width": 28, "height": 8, "fill": "#ffb454" },
+    { "id": "L2-右防滑脚垫A", "type": "rect", "x": 856, "y": 578, "width": 28, "height": 8, "fill": "#ffb454" },
+    { "id": "L2-右防滑脚垫B", "type": "rect", "x": 976, "y": 578, "width": 28, "height": 8, "fill": "#ffb454" },
+    { "id": "L1-左底座支脚", "type": "rect", "x": 266, "y": 558, "width": 168, "height": 20, "fill": "#656e64" },
+    { "id": "L1-右底座支脚", "type": "rect", "x": 846, "y": 558, "width": 168, "height": 20, "fill": "#656e64" },
+    { "id": "L2-左加强筋", "type": "rect", "x": 318, "y": 544, "width": 64, "height": 14, "fill": "#535b52" },
+    { "id": "L2-右加强筋", "type": "rect", "x": 898, "y": 544, "width": 64, "height": 14, "fill": "#535b52" },
+
+    { "id": "L1-左外立柱", "type": "rect", "x": 322, "y": 414, "width": 56, "height": 136, "fill": "#485147" },
+    { "id": "L1-右外立柱", "type": "rect", "x": 902, "y": 414, "width": 56, "height": 136, "fill": "#485147" },
+    { "id": "L2-左导轨滑套", "type": "rect", "x": 320, "y": 410, "width": 60, "height": 8, "fill": "#c8f47a" },
+    { "id": "L2-右导轨滑套", "type": "rect", "x": 900, "y": 410, "width": 60, "height": 8, "fill": "#c8f47a" },
+
+    { "id": "L2-左中节立柱", "type": "rect", "x": 328, "y": 344, "width": 44, "height": 90, "fill": "#6e7a6c" },
+    { "id": "L2-右中节立柱", "type": "rect", "x": 908, "y": 344, "width": 44, "height": 90, "fill": "#6e7a6c" },
+    { "id": "L2-左内升降柱", "type": "rect", "x": 334, "y": 292, "width": 32, "height": 84, "fill": "#94a191" },
+    { "id": "L2-右内升降柱", "type": "rect", "x": 914, "y": 292, "width": 32, "height": 84, "fill": "#94a191" },
+
+    { "id": "L1-横梁主框架", "type": "rect", "x": 296, "y": 270, "width": 688, "height": 24, "fill": "#424a41" },
+    { "id": "L2-左托臂支架", "type": "rect", "x": 276, "y": 266, "width": 44, "height": 10, "fill": "#7d8a7a" },
+    { "id": "L2-右托臂支架", "type": "rect", "x": 960, "y": 266, "width": 44, "height": 10, "fill": "#7d8a7a" },
+    { "id": "L2-电机驱动盒", "type": "rect", "x": 572, "y": 266, "width": 136, "height": 34, "fill": "#ffb454" },
+    { "id": "L2-陀螺仪防撞盒", "type": "rect", "x": 456, "y": 274, "width": 46, "height": 18, "fill": "#5fb4ff" },
+    { "id": "L2-传动同步轴", "type": "rect", "x": 350, "y": 279, "width": 580, "height": 6, "fill": "#c8f47a" },
+    { "id": "L2-左联轴器", "type": "rect", "x": 346, "y": 274, "width": 14, "height": 16, "fill": "#e4e8e0" },
+    { "id": "L2-右联轴器", "type": "rect", "x": 920, "y": 274, "width": 14, "height": 16, "fill": "#e4e8e0" },
+    { "id": "L2-走线槽", "type": "rect", "x": 420, "y": 296, "width": 440, "height": 18, "fill": "#2c332b" },
+    { "id": "L2-线槽卡扣1", "type": "rect", "x": 470, "y": 296, "width": 10, "height": 22, "fill": "#7d8a7a" },
+    { "id": "L2-线槽卡扣2", "type": "rect", "x": 635, "y": 296, "width": 10, "height": 22, "fill": "#7d8a7a" },
+    { "id": "L2-线槽卡扣3", "type": "rect", "x": 800, "y": 296, "width": 10, "height": 22, "fill": "#7d8a7a" },
+
+    { "id": "L1-桌面主面板", "type": "rect", "x": 216, "y": 230, "width": 848, "height": 38, "fill": "#d8b48a" },
+    { "id": "L2-桌面斜切倒角", "type": "rect", "x": 216, "y": 262, "width": 848, "height": 6, "fill": "#a5815a" },
+    { "id": "L2-桌面左过线孔", "type": "circle", "x": 376, "y": 240, "width": 28, "height": 14, "fill": "#272c26" },
+    { "id": "L2-桌面右过线孔", "type": "circle", "x": 876, "y": 240, "width": 28, "height": 14, "fill": "#272c26" },
+    { "id": "L2-显示器悬臂夹座", "type": "rect", "x": 614, "y": 210, "width": 52, "height": 22, "fill": "#5fb4ff" },
+    { "id": "L2-显示器立柱", "type": "rect", "x": 634, "y": 148, "width": 12, "height": 64, "fill": "#889686" },
+    { "id": "L2-手控器面板", "type": "rect", "x": 928, "y": 270, "width": 78, "height": 20, "fill": "#5fb4ff" },
+    { "id": "L2-手控器屏幕", "type": "rect", "x": 934, "y": 274, "width": 32, "height": 12, "fill": "#151815" },
+
+    { "id": "L3-高度标尺线", "type": "rect", "x": 1094, "y": 142, "width": 2, "height": 444, "fill": "#4b5448" },
+    { "id": "L3-标尺上限刻度", "type": "rect", "x": 1084, "y": 142, "width": 22, "height": 2, "fill": "#c8f47a" },
+    { "id": "L3-标尺下限刻度", "type": "rect", "x": 1084, "y": 356, "width": 22, "height": 2, "fill": "#c8f47a" },
+    { "id": "L3-高度标注文字", "type": "text", "x": 1112, "y": 224, "width": 120, "height": 74, "text": "H: 720-1180\nSTROKE: 460\nLOAD: 125 KG", "fontSize": 13, "color": "#c8f47a" },
+    { "id": "L3-图纸编号", "type": "text", "x": 58, "y": 48, "width": 560, "height": 22, "text": "DWG NO. ERGO-DESK-1600  /  DUAL MOTOR 3-STAGE  /  ELEVATION", "fontSize": 14, "color": "#c8f47a" },
+    { "id": "L3-主标题", "type": "text", "x": 58, "y": 72, "width": 560, "height": 38, "text": "双电机三节升降桌制造图", "fontSize": 26, "color": "#f3f5f0" },
+    { "id": "L3-规格说明", "type": "text", "x": 58, "y": 602, "width": 520, "height": 64, "text": "[01] DESKTOP: 1600×800×28MM  /  CHAMFER 25 DEG\n[02] COLUMN: 3-STAGE COLD-ROLLED STEEL  /  NOISE <45 DB", "fontSize": 13, "color": "#9ca69a" },
+    { "id": "L3-图签框", "type": "rect", "x": 888, "y": 598, "width": 334, "height": 72, "fill": "#1f241e" },
+    { "id": "L3-图签分隔线", "type": "rect", "x": 888, "y": 628, "width": 334, "height": 1, "fill": "#414b3f" },
+    { "id": "L3-图签文字", "type": "text", "x": 904, "y": 606, "width": 304, "height": 58, "text": "MODULAR WORKSTATION CAD · REV 3.0\nSPEED: 38 MM/S  |  ANTI-COLLISION", "fontSize": 13, "color": "#ffb454" }
+  ],
+  "animations": [
+    {
+      "id": "L0-基准线展开",
+      "targets": ["L0-中心对称线", "L0-地面基准线"],
+      "start": 0,
+      "duration": 520,
+      "ease": "outExpo",
+      "props": {
+        "scale": { "from": 0.2, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 70, "from": "first" }
+    },
+    {
+      "id": "L1-底座与三节外立柱就位",
+      "targets": ["L2-左防滑脚垫A", "L2-左防滑脚垫B", "L2-右防滑脚垫A", "L2-右防滑脚垫B", "L1-左底座支脚", "L1-右底座支脚", "L2-左加强筋", "L2-右加强筋", "L1-左外立柱", "L1-右外立柱", "L2-左导轨滑套", "L2-右导轨滑套"],
+      "start": 160,
+      "duration": 820,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": 80, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 40, "from": "center" }
+    },
+    {
+      "id": "L2-横梁与同步传动装配",
+      "targets": ["L2-左中节立柱", "L2-右中节立柱", "L2-左内升降柱", "L2-右内升降柱", "L1-横梁主框架", "L2-左托臂支架", "L2-右托臂支架", "L2-电机驱动盒", "L2-陀螺仪防撞盒", "L2-传动同步轴", "L2-左联轴器", "L2-右联轴器", "L2-走线槽", "L2-线槽卡扣1", "L2-线槽卡扣2", "L2-线槽卡扣3"],
+      "start": 560,
+      "duration": 880,
+      "ease": "outQuart",
+      "props": {
+        "y": { "from": -85, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 35, "from": "first" }
+    },
+    {
+      "id": "L1-桌面与悬臂总成合拢",
+      "targets": ["L1-桌面主面板", "L2-桌面斜切倒角", "L2-桌面左过线孔", "L2-桌面右过线孔", "L2-显示器悬臂夹座", "L2-显示器立柱", "L2-手控器面板", "L2-手控器屏幕"],
+      "start": 1220,
+      "duration": 780,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": -105, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 55, "from": "center" }
+    },
+    {
+      "id": "L2-中节立柱半程同步提升",
+      "targets": ["L2-左中节立柱", "L2-右中节立柱"],
+      "start": 2220,
+      "duration": 2300,
+      "ease": "inOutCubic",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": -22,
+          "keyframes": [
+            { "at": 42, "value": -48, "ease": "inOutCubic" },
+            { "at": 64, "value": -48, "ease": "linear" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "L2-上节与桌面全行程升降",
+      "targets": ["L2-左内升降柱", "L2-右内升降柱", "L1-横梁主框架", "L2-左托臂支架", "L2-右托臂支架", "L2-电机驱动盒", "L2-陀螺仪防撞盒", "L2-传动同步轴", "L2-左联轴器", "L2-右联轴器", "L2-走线槽", "L2-线槽卡扣1", "L2-线槽卡扣2", "L2-线槽卡扣3", "L1-桌面主面板", "L2-桌面斜切倒角", "L2-桌面左过线孔", "L2-桌面右过线孔", "L2-显示器悬臂夹座", "L2-显示器立柱", "L2-手控器面板", "L2-手控器屏幕"],
+      "start": 2220,
+      "duration": 2300,
+      "ease": "inOutCubic",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": -42,
+          "keyframes": [
+            { "at": 42, "value": -92, "ease": "inOutCubic" },
+            { "at": 64, "value": -92, "ease": "linear" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "L3-标尺与图签标注",
+      "targets": ["L3-高度标尺线", "L3-标尺上限刻度", "L3-标尺下限刻度", "L3-高度标注文字", "L3-规格说明", "L3-图签框", "L3-图签分隔线", "L3-图签文字"],
+      "start": 1650,
+      "duration": 720,
+      "ease": "outQuad",
+      "props": {
+        "opacity": { "from": 0, "to": 1 },
+        "x": { "from": 20, "to": 0 }
+      },
+      "stagger": { "step": 55, "from": "first" }
+    }
+  ]
+}

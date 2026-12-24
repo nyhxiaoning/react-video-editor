@@ -1,0 +1,216 @@
+{
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "background": "#141116"
+  },
+  "duration": 5000,
+  "layers": [
+    { "id": "L0-外框线", "type": "rect", "x": 28, "y": 22, "width": 1224, "height": 676, "fill": "#3c2f42" },
+    { "id": "L0-内腔底板", "type": "rect", "x": 30, "y": 24, "width": 1220, "height": 672, "fill": "#141116" },
+    { "id": "L0-内框线", "type": "rect", "x": 38, "y": 32, "width": 1204, "height": 656, "fill": "#281f2d" },
+    { "id": "L0-工作区", "type": "rect", "x": 39, "y": 33, "width": 1202, "height": 654, "fill": "#141116" },
+    { "id": "L0-地面参考线", "type": "rect", "x": 140, "y": 562, "width": 1000, "height": 2, "fill": "#4a3952" },
+
+    { "id": "L1-后宽胎", "type": "circle", "x": 220, "y": 310, "width": 250, "height": 250, "fill": "#2a2630" },
+    { "id": "L1-后轮毂圈", "type": "circle", "x": 250, "y": 340, "width": 190, "height": 190, "fill": "#ff7a66" },
+    { "id": "L1-后轮内腔", "type": "circle", "x": 264, "y": 354, "width": 162, "height": 162, "fill": "#141116" },
+    { "id": "L2-后轮幅A", "type": "rect", "x": 339, "y": 356, "width": 12, "height": 158, "fill": "#9e8ea8" },
+    { "id": "L2-后轮幅B", "type": "rect", "x": 266, "y": 429, "width": 158, "height": 12, "fill": "#9e8ea8" },
+    { "id": "L2-后轮幅C", "type": "rect", "x": 339, "y": 356, "width": 12, "height": 158, "fill": "#7a6b85" },
+    { "id": "L2-后刹车盘", "type": "circle", "x": 307, "y": 397, "width": 76, "height": 76, "fill": "#c8d0d8" },
+    { "id": "L2-后轮轴心", "type": "circle", "x": 331, "y": 421, "width": 28, "height": 28, "fill": "#ffb454" },
+
+    { "id": "L1-前宽胎", "type": "circle", "x": 790, "y": 310, "width": 250, "height": 250, "fill": "#2a2630" },
+    { "id": "L1-前轮毂圈", "type": "circle", "x": 820, "y": 340, "width": 190, "height": 190, "fill": "#ff7a66" },
+    { "id": "L1-前轮内腔", "type": "circle", "x": 834, "y": 354, "width": 162, "height": 162, "fill": "#141116" },
+    { "id": "L2-前轮幅A", "type": "rect", "x": 909, "y": 356, "width": 12, "height": 158, "fill": "#9e8ea8" },
+    { "id": "L2-前轮幅B", "type": "rect", "x": 836, "y": 429, "width": 158, "height": 12, "fill": "#9e8ea8" },
+    { "id": "L2-前轮幅C", "type": "rect", "x": 909, "y": 356, "width": 12, "height": 158, "fill": "#7a6b85" },
+    { "id": "L2-前双碟刹", "type": "circle", "x": 869, "y": 389, "width": 92, "height": 92, "fill": "#c8d0d8" },
+    { "id": "L2-前刹车卡钳", "type": "rect", "x": 858, "y": 382, "width": 28, "height": 22, "fill": "#ff5947" },
+    { "id": "L2-前轮轴心", "type": "circle", "x": 901, "y": 421, "width": 28, "height": 28, "fill": "#ffb454" },
+
+    { "id": "L1-后摇臂", "type": "rect", "x": 342, "y": 412, "width": 212, "height": 26, "fill": "#8c8296" },
+    { "id": "L2-后挡泥板", "type": "rect", "x": 300, "y": 292, "width": 116, "height": 12, "fill": "#4d4557" },
+    { "id": "L1-V4发动机缸体", "type": "rect", "x": 512, "y": 330, "width": 172, "height": 118, "fill": "#4d4557" },
+    { "id": "L2-前缸盖散热片", "type": "rect", "x": 620, "y": 336, "width": 56, "height": 34, "fill": "#d1b7ed" },
+    { "id": "L2-后缸盖散热片", "type": "rect", "x": 524, "y": 336, "width": 56, "height": 34, "fill": "#d1b7ed" },
+    { "id": "L2-干式离合护盖", "type": "circle", "x": 566, "y": 384, "width": 68, "height": 68, "fill": "#ffb454" },
+    { "id": "L2-离合透视窗", "type": "circle", "x": 582, "y": 400, "width": 36, "height": 36, "fill": "#221d26" },
+    { "id": "L2-冷排散热器", "type": "rect", "x": 698, "y": 310, "width": 24, "height": 96, "fill": "#7a8999" },
+    { "id": "L2-排气前段管", "type": "rect", "x": 540, "y": 456, "width": 144, "height": 18, "fill": "#b5bcc4" },
+    { "id": "L2-排气中段消音", "type": "rect", "x": 366, "y": 454, "width": 176, "height": 24, "fill": "#8e969e" },
+    { "id": "L2-钛合金双出尾喉", "type": "rect", "x": 274, "y": 438, "width": 94, "height": 36, "fill": "#e4e8ec" },
+
+    { "id": "L1-编织主车架上梁", "type": "rect", "x": 506, "y": 274, "width": 240, "height": 16, "fill": "#ff7a66" },
+    { "id": "L2-编织斜撑管A", "type": "rect", "x": 518, "y": 308, "width": 164, "height": 12, "fill": "#ff7a66" },
+    { "id": "L2-编织斜撑管B", "type": "rect", "x": 584, "y": 308, "width": 154, "height": 12, "fill": "#ff7a66" },
+    { "id": "L2-编织节点焊环", "type": "circle", "x": 620, "y": 272, "width": 20, "height": 20, "fill": "#ffb454" },
+    { "id": "L1-副车架尾座", "type": "rect", "x": 346, "y": 268, "width": 170, "height": 16, "fill": "#70657a" },
+    { "id": "L2-中置后减震", "type": "rect", "x": 476, "y": 324, "width": 18, "height": 96, "fill": "#c8f47a" },
+    { "id": "L2-后减震气瓶", "type": "rect", "x": 454, "y": 334, "width": 14, "height": 34, "fill": "#ffb454" },
+
+    { "id": "L1-前倒置减震", "type": "rect", "x": 822, "y": 208, "width": 24, "height": 234, "fill": "#ffb454" },
+    { "id": "L2-前减震下叉管", "type": "rect", "x": 844, "y": 332, "width": 18, "height": 110, "fill": "#d7dfe6" },
+    { "id": "L2-上下联板", "type": "rect", "x": 768, "y": 208, "width": 54, "height": 14, "fill": "#9e8ea8" },
+    { "id": "L2-分离式手把", "type": "rect", "x": 754, "y": 192, "width": 68, "height": 14, "fill": "#e4e8ec" },
+    { "id": "L2-TFT全彩仪表", "type": "rect", "x": 814, "y": 184, "width": 32, "height": 18, "fill": "#64dfdf" },
+    { "id": "L2-LED大灯总成", "type": "rect", "x": 852, "y": 226, "width": 52, "height": 44, "fill": "#64dfdf" },
+    { "id": "L2-风挡导流罩", "type": "rect", "x": 838, "y": 198, "width": 36, "height": 30, "fill": "#4a6c7a" },
+    { "id": "L1-流线型油箱", "type": "rect", "x": 544, "y": 212, "width": 202, "height": 68, "fill": "#ff5947" },
+    { "id": "L2-油箱快拆盖", "type": "rect", "x": 634, "y": 206, "width": 34, "height": 8, "fill": "#e4e8ec" },
+    { "id": "L1-分段运动座垫", "type": "rect", "x": 362, "y": 236, "width": 176, "height": 34, "fill": "#352e3b" },
+    { "id": "L2-LED尾灯", "type": "rect", "x": 334, "y": 254, "width": 28, "height": 14, "fill": "#ff5947" },
+
+    { "id": "L3-图纸编号", "type": "text", "x": 58, "y": 48, "width": 560, "height": 22, "text": "DWG NO. MOTO-V4-1100  /  TRELLIS CHASSIS  /  ASSEMBLY", "fontSize": 14, "color": "#ff7a66" },
+    { "id": "L3-主标题", "type": "text", "x": 58, "y": 72, "width": 560, "height": 38, "text": "重型街车摩托车制造图", "fontSize": 26, "color": "#f6eef8" },
+    { "id": "L3-技术参数", "type": "text", "x": 58, "y": 594, "width": 480, "height": 74, "text": "[01] ENGINE: 1103CC V4  /  POWER: 208 HP @ 13000 RPM\n[02] RAKE: 24.5 DEG  /  USD 43MM FORK  /  DRY: 175 KG", "fontSize": 13, "color": "#b5a6bd" },
+    { "id": "L3-图签框", "type": "rect", "x": 888, "y": 594, "width": 334, "height": 76, "fill": "#1f1924" },
+    { "id": "L3-图签分隔线", "type": "rect", "x": 888, "y": 624, "width": 334, "height": 1, "fill": "#4a3952" },
+    { "id": "L3-图签文字", "type": "text", "x": 904, "y": 602, "width": 304, "height": 62, "text": "SUPERBIKE CHASSIS CAD · REV 5.4\nTRACK SPEC  |  BREMBO RADIAL", "fontSize": 13, "color": "#ff7a66" }
+  ],
+  "animations": [
+    {
+      "id": "L0-基准线展开",
+      "targets": ["L0-地面参考线"],
+      "start": 0,
+      "duration": 480,
+      "ease": "outExpo",
+      "props": {
+        "scale": { "from": 0.2, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      }
+    },
+    {
+      "id": "L1-动力总成与排气落位",
+      "targets": ["L1-V4发动机缸体", "L2-前缸盖散热片", "L2-后缸盖散热片", "L2-干式离合护盖", "L2-离合透视窗", "L2-冷排散热器", "L1-后摇臂", "L2-后挡泥板", "L2-排气前段管", "L2-排气中段消音", "L2-钛合金双出尾喉"],
+      "start": 120,
+      "duration": 860,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": 85, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 45, "from": "center" }
+    },
+    {
+      "id": "L1-编织车架与减震装配",
+      "targets": ["L1-编织主车架上梁", "L2-编织斜撑管A", "L2-编织斜撑管B", "L2-编织节点焊环", "L1-副车架尾座", "L2-中置后减震", "L2-后减震气瓶"],
+      "start": 560,
+      "duration": 780,
+      "ease": "outQuart",
+      "props": {
+        "y": { "from": -75, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 55, "from": "first" }
+    },
+    {
+      "id": "L2-编织斜撑管A倾角",
+      "targets": ["L2-编织斜撑管A"],
+      "start": 560,
+      "duration": 780,
+      "ease": "outQuart",
+      "props": { "rotate": { "from": 38, "to": 28 } }
+    },
+    {
+      "id": "L2-编织斜撑管B倾角",
+      "targets": ["L2-编织斜撑管B"],
+      "start": 560,
+      "duration": 780,
+      "ease": "outQuart",
+      "props": { "rotate": { "from": -38, "to": -28 } }
+    },
+    {
+      "id": "L2-中置减震倾角",
+      "targets": ["L2-中置后减震", "L2-后减震气瓶"],
+      "start": 640,
+      "duration": 700,
+      "ease": "outQuart",
+      "props": { "rotate": { "from": 24, "to": 16 } }
+    },
+    {
+      "id": "L1-前叉与双碟刹轮组装配",
+      "targets": ["L1-前倒置减震", "L2-前减震下叉管", "L2-上下联板", "L2-分离式手把", "L2-TFT全彩仪表", "L2-LED大灯总成", "L2-风挡导流罩", "L1-后宽胎", "L1-后轮毂圈", "L1-后轮内腔", "L2-后刹车盘", "L2-后轮轴心", "L1-前宽胎", "L1-前轮毂圈", "L1-前轮内腔", "L2-前双碟刹", "L2-前刹车卡钳", "L2-前轮轴心"],
+      "start": 1020,
+      "duration": 860,
+      "ease": "outCubic",
+      "props": {
+        "scale": { "from": 0.55, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 30, "from": "first" }
+    },
+    {
+      "id": "L1-倒置前叉前倾角",
+      "targets": ["L1-前倒置减震", "L2-前减震下叉管"],
+      "start": 1020,
+      "duration": 860,
+      "ease": "outCubic",
+      "props": { "rotate": { "from": -30, "to": -24 } }
+    },
+    {
+      "id": "L1-油箱与座垫罩壳合拢",
+      "targets": ["L1-流线型油箱", "L2-油箱快拆盖", "L1-分段运动座垫", "L2-LED尾灯"],
+      "start": 1520,
+      "duration": 720,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": -90, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 75, "from": "first" }
+    },
+    {
+      "id": "L2-轮组高速旋转驱动",
+      "targets": ["L2-后轮幅A", "L2-后轮幅B", "L2-后轮幅C", "L2-前轮幅A", "L2-前轮幅B", "L2-前轮幅C"],
+      "start": 2150,
+      "duration": 2600,
+      "ease": "linear",
+      "props": {
+        "rotate": {
+          "from": 0,
+          "to": 1440,
+          "keyframes": [
+            { "at": 22, "value": 210, "ease": "inQuad" },
+            { "at": 80, "value": 1180, "ease": "linear" }
+          ]
+        },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 22, "from": "first" }
+    },
+    {
+      "id": "L1-悬挂压缩回弹测试",
+      "targets": ["L1-流线型油箱", "L2-油箱快拆盖", "L1-分段运动座垫", "L2-LED尾灯", "L1-编织主车架上梁", "L1-副车架尾座", "L1-V4发动机缸体"],
+      "start": 2480,
+      "duration": 1600,
+      "ease": "inOutSine",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": 0,
+          "keyframes": [
+            { "at": 35, "value": 14, "ease": "inQuad" },
+            { "at": 68, "value": -6, "ease": "outCubic" }
+          ]
+        }
+      },
+      "stagger": { "step": 20, "from": "center" }
+    },
+    {
+      "id": "L3-技术参数与图签显现",
+      "targets": ["L3-技术参数", "L3-图签框", "L3-图签分隔线", "L3-图签文字"],
+      "start": 1880,
+      "duration": 680,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": 18, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 75, "from": "first" }
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "background": "#101317"
+  },
+  "duration": 5000,
+  "layers": [
+    { "id": "L0-外框线", "type": "rect", "x": 28, "y": 22, "width": 1224, "height": 676, "fill": "#37414d" },
+    { "id": "L0-内腔底板", "type": "rect", "x": 30, "y": 24, "width": 1220, "height": 672, "fill": "#101317" },
+    { "id": "L0-内框线", "type": "rect", "x": 38, "y": 32, "width": 1204, "height": 656, "fill": "#222931" },
+    { "id": "L0-工作区", "type": "rect", "x": 39, "y": 33, "width": 1202, "height": 654, "fill": "#101317" },
+    { "id": "L0-曲轴中心线", "type": "rect", "x": 140, "y": 484, "width": 890, "height": 2, "fill": "#303d4a" },
+    { "id": "L0-缸心线1", "type": "rect", "x": 341, "y": 112, "width": 1, "height": 420, "fill": "#26313c" },
+    { "id": "L0-缸心线2", "type": "rect", "x": 473, "y": 112, "width": 1, "height": 420, "fill": "#26313c" },
+    { "id": "L0-缸心线3", "type": "rect", "x": 605, "y": 112, "width": 1, "height": 420, "fill": "#26313c" },
+    { "id": "L0-缸心线4", "type": "rect", "x": 737, "y": 112, "width": 1, "height": 420, "fill": "#26313c" },
+
+    { "id": "L1-缸体总成外壳", "type": "rect", "x": 258, "y": 192, "width": 564, "height": 252, "fill": "#29313a" },
+    { "id": "L1-缸盖总成", "type": "rect", "x": 244, "y": 122, "width": 592, "height": 66, "fill": "#3a4552" },
+    { "id": "L1-缸垫密封层", "type": "rect", "x": 254, "y": 188, "width": 572, "height": 4, "fill": "#ff9e64" },
+    { "id": "L1-油底壳", "type": "rect", "x": 268, "y": 532, "width": 544, "height": 70, "fill": "#1e252c" },
+    { "id": "L2-放油螺栓", "type": "rect", "x": 528, "y": 602, "width": 24, "height": 10, "fill": "#ffb454" },
+
+    { "id": "L1-气缸套1", "type": "rect", "x": 292, "y": 206, "width": 98, "height": 220, "fill": "#14191f" },
+    { "id": "L1-气缸套2", "type": "rect", "x": 424, "y": 206, "width": 98, "height": 220, "fill": "#14191f" },
+    { "id": "L1-气缸套3", "type": "rect", "x": 556, "y": 206, "width": 98, "height": 220, "fill": "#14191f" },
+    { "id": "L1-气缸套4", "type": "rect", "x": 688, "y": 206, "width": 98, "height": 220, "fill": "#14191f" },
+
+    { "id": "L2-进气门1", "type": "rect", "x": 312, "y": 148, "width": 8, "height": 54, "fill": "#5fb4ff" },
+    { "id": "L2-排气门1", "type": "rect", "x": 362, "y": 148, "width": 8, "height": 54, "fill": "#ff7a66" },
+    { "id": "L2-进气门2", "type": "rect", "x": 444, "y": 148, "width": 8, "height": 54, "fill": "#5fb4ff" },
+    { "id": "L2-排气门2", "type": "rect", "x": 494, "y": 148, "width": 8, "height": 54, "fill": "#ff7a66" },
+    { "id": "L2-进气门3", "type": "rect", "x": 576, "y": 148, "width": 8, "height": 54, "fill": "#5fb4ff" },
+    { "id": "L2-排气门3", "type": "rect", "x": 626, "y": 148, "width": 8, "height": 54, "fill": "#ff7a66" },
+    { "id": "L2-进气门4", "type": "rect", "x": 708, "y": 148, "width": 8, "height": 54, "fill": "#5fb4ff" },
+    { "id": "L2-排气门4", "type": "rect", "x": 758, "y": 148, "width": 8, "height": 54, "fill": "#ff7a66" },
+
+    { "id": "L2-火花塞1", "type": "rect", "x": 336, "y": 134, "width": 10, "height": 64, "fill": "#ffd166" },
+    { "id": "L2-火花塞2", "type": "rect", "x": 468, "y": 134, "width": 10, "height": 64, "fill": "#ffd166" },
+    { "id": "L2-火花塞3", "type": "rect", "x": 600, "y": 134, "width": 10, "height": 64, "fill": "#ffd166" },
+    { "id": "L2-火花塞4", "type": "rect", "x": 732, "y": 134, "width": 10, "height": 64, "fill": "#ffd166" },
+
+    { "id": "L2-活塞1", "type": "rect", "x": 302, "y": 258, "width": 78, "height": 60, "fill": "#c8d6e5" },
+    { "id": "L2-活塞环1", "type": "rect", "x": 302, "y": 266, "width": 78, "height": 4, "fill": "#5c6b7a" },
+    { "id": "L2-活塞2", "type": "rect", "x": 434, "y": 328, "width": 78, "height": 60, "fill": "#c8d6e5" },
+    { "id": "L2-活塞环2", "type": "rect", "x": 434, "y": 336, "width": 78, "height": 4, "fill": "#5c6b7a" },
+    { "id": "L2-活塞3", "type": "rect", "x": 566, "y": 328, "width": 78, "height": 60, "fill": "#c8d6e5" },
+    { "id": "L2-活塞环3", "type": "rect", "x": 566, "y": 336, "width": 78, "height": 4, "fill": "#5c6b7a" },
+    { "id": "L2-活塞4", "type": "rect", "x": 698, "y": 258, "width": 78, "height": 60, "fill": "#c8d6e5" },
+    { "id": "L2-活塞环4", "type": "rect", "x": 698, "y": 266, "width": 78, "height": 4, "fill": "#5c6b7a" },
+
+    { "id": "L2-连杆1", "type": "rect", "x": 334, "y": 318, "width": 14, "height": 152, "fill": "#ff9e64" },
+    { "id": "L2-连杆2", "type": "rect", "x": 466, "y": 388, "width": 14, "height": 112, "fill": "#ff9e64" },
+    { "id": "L2-连杆3", "type": "rect", "x": 598, "y": 388, "width": 14, "height": 112, "fill": "#ff9e64" },
+    { "id": "L2-连杆4", "type": "rect", "x": 730, "y": 318, "width": 14, "height": 152, "fill": "#ff9e64" },
+
+    { "id": "L2-燃烧脉冲1", "type": "circle", "x": 317, "y": 212, "width": 48, "height": 34, "fill": "#ff6b4a" },
+    { "id": "L2-燃烧脉冲2", "type": "circle", "x": 449, "y": 212, "width": 48, "height": 34, "fill": "#ff6b4a" },
+    { "id": "L2-燃烧脉冲3", "type": "circle", "x": 581, "y": 212, "width": 48, "height": 34, "fill": "#ff6b4a" },
+    { "id": "L2-燃烧脉冲4", "type": "circle", "x": 713, "y": 212, "width": 48, "height": 34, "fill": "#ff6b4a" },
+
+    { "id": "L2-曲轴主轴", "type": "rect", "x": 220, "y": 476, "width": 664, "height": 18, "fill": "#7f8fa6" },
+    { "id": "L2-配重块1", "type": "rect", "x": 324, "y": 496, "width": 34, "height": 28, "fill": "#536173" },
+    { "id": "L2-配重块2", "type": "rect", "x": 456, "y": 452, "width": 34, "height": 24, "fill": "#536173" },
+    { "id": "L2-配重块3", "type": "rect", "x": 588, "y": 452, "width": 34, "height": 24, "fill": "#536173" },
+    { "id": "L2-配重块4", "type": "rect", "x": 720, "y": 496, "width": 34, "height": 28, "fill": "#536173" },
+
+    { "id": "L2-正时大齿轮", "type": "circle", "x": 852, "y": 414, "width": 140, "height": 140, "fill": "#4b5968" },
+    { "id": "L2-正时齿轮孔", "type": "circle", "x": 876, "y": 438, "width": 92, "height": 92, "fill": "#101317" },
+    { "id": "L2-飞轮十字辐", "type": "rect", "x": 916, "y": 420, "width": 12, "height": 128, "fill": "#c8f47a" },
+    { "id": "L2-飞轮横辐", "type": "rect", "x": 858, "y": 478, "width": 128, "height": 12, "fill": "#c8f47a" },
+    { "id": "L2-凸轮轴齿轮", "type": "circle", "x": 878, "y": 110, "width": 88, "height": 88, "fill": "#ff9e64" },
+    { "id": "L2-凸轮轴齿心", "type": "rect", "x": 918, "y": 118, "width": 8, "height": 72, "fill": "#101317" },
+    { "id": "L2-正时皮带左", "type": "rect", "x": 878, "y": 154, "width": 6, "height": 330, "fill": "#5fb4ff" },
+    { "id": "L2-正时皮带右", "type": "rect", "x": 960, "y": 154, "width": 6, "height": 330, "fill": "#5fb4ff" },
+    { "id": "L2-张紧轮", "type": "circle", "x": 844, "y": 292, "width": 38, "height": 38, "fill": "#ffd166" },
+
+    { "id": "L2-散热片1", "type": "rect", "x": 204, "y": 210, "width": 46, "height": 9, "fill": "#5c6b7a" },
+    { "id": "L2-散热片2", "type": "rect", "x": 204, "y": 234, "width": 46, "height": 9, "fill": "#5c6b7a" },
+    { "id": "L2-散热片3", "type": "rect", "x": 204, "y": 258, "width": 46, "height": 9, "fill": "#5c6b7a" },
+    { "id": "L2-散热片4", "type": "rect", "x": 204, "y": 282, "width": 46, "height": 9, "fill": "#5c6b7a" },
+    { "id": "L2-散热片5", "type": "rect", "x": 204, "y": 306, "width": 46, "height": 9, "fill": "#5c6b7a" },
+
+    { "id": "L3-标题编号", "type": "text", "x": 58, "y": 48, "width": 540, "height": 22, "text": "DWG NO. ICE-I4-2000  /  DOHC 16V  /  SECTION VIEW", "fontSize": 14, "color": "#ff9e64" },
+    { "id": "L3-主标题", "type": "text", "x": 58, "y": 72, "width": 540, "height": 38, "text": "四缸内燃机剖面制造图", "fontSize": 26, "color": "#f4f6f8" },
+    { "id": "L3-技术参数", "type": "text", "x": 58, "y": 592, "width": 450, "height": 76, "text": "[01] BORE 86.0MM × STROKE 86.0MM  /  CR 11.5:1\n[02] FIRING ORDER: 1 - 3 - 4 - 2  /  MAX 7200 RPM", "fontSize": 13, "color": "#9fb1c4" },
+    { "id": "L3-图签框", "type": "rect", "x": 888, "y": 592, "width": 334, "height": 78, "fill": "#192028" },
+    { "id": "L3-图签分隔线", "type": "rect", "x": 888, "y": 622, "width": 334, "height": 1, "fill": "#3c4a59" },
+    { "id": "L3-图签文本", "type": "text", "x": 904, "y": 600, "width": 304, "height": 64, "text": "POWERTRAIN MFG DRAWING · REV 3.1\nMATERIAL: AL-SI ALLOY BLOCK\nTOL: ±0.01MM  |  HONED LINER", "fontSize": 13, "color": "#c8f47a" }
+  ],
+  "animations": [
+    {
+      "id": "L0-中心基准线展开",
+      "targets": ["L0-曲轴中心线", "L0-缸心线1", "L0-缸心线2", "L0-缸心线3", "L0-缸心线4"],
+      "start": 0,
+      "duration": 560,
+      "ease": "outExpo",
+      "props": {
+        "scale": { "from": 0.2, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 50, "from": "first" }
+    },
+    {
+      "id": "L1-缸体与缸盖合拢",
+      "targets": ["L1-缸体总成外壳", "L1-缸垫密封层", "L1-缸盖总成", "L1-油底壳", "L2-放油螺栓"],
+      "start": 180,
+      "duration": 780,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": -60, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 90, "from": "center" }
+    },
+    {
+      "id": "L1-缸套与散热片阵列",
+      "targets": ["L1-气缸套1", "L1-气缸套2", "L1-气缸套3", "L1-气缸套4", "L2-散热片1", "L2-散热片2", "L2-散热片3", "L2-散热片4", "L2-散热片5"],
+      "start": 500,
+      "duration": 680,
+      "ease": "outQuad",
+      "props": {
+        "scale": { "from": 0.4, "to": 1 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 45, "from": "first" }
+    },
+    {
+      "id": "L2-正时与曲轴系装配",
+      "targets": ["L2-曲轴主轴", "L2-配重块1", "L2-配重块2", "L2-配重块3", "L2-配重块4", "L2-正时大齿轮", "L2-正时齿轮孔", "L2-凸轮轴齿轮", "L2-正时皮带左", "L2-正时皮带右", "L2-张紧轮"],
+      "start": 880,
+      "duration": 760,
+      "ease": "outCubic",
+      "props": {
+        "x": { "from": 80, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 45, "from": "first" }
+    },
+    {
+      "id": "L2-1-4缸活塞往复冲程",
+      "targets": ["L2-活塞1", "L2-活塞环1", "L2-活塞4", "L2-活塞环4", "L2-连杆1", "L2-连杆4"],
+      "start": 1680,
+      "duration": 2900,
+      "ease": "inOutSine",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": 0,
+          "keyframes": [
+            { "at": 25, "value": -42, "ease": "inOutSine" },
+            { "at": 50, "value": 42, "ease": "inOutSine" },
+            { "at": 75, "value": -42, "ease": "inOutSine" }
+          ]
+        }
+      },
+      "stagger": { "step": 15, "from": "first" }
+    },
+    {
+      "id": "L2-2-3缸活塞反相冲程",
+      "targets": ["L2-活塞2", "L2-活塞环2", "L2-活塞3", "L2-活塞环3", "L2-连杆2", "L2-连杆3"],
+      "start": 1680,
+      "duration": 2900,
+      "ease": "inOutSine",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": 0,
+          "keyframes": [
+            { "at": 25, "value": 42, "ease": "inOutSine" },
+            { "at": 50, "value": -42, "ease": "inOutSine" },
+            { "at": 75, "value": 42, "ease": "inOutSine" }
+          ]
+        }
+      },
+      "stagger": { "step": 15, "from": "first" }
+    },
+    {
+      "id": "L2-进排气门脉冲开合",
+      "targets": ["L2-进气门1", "L2-排气门1", "L2-进气门3", "L2-排气门3", "L2-进气门4", "L2-排气门4", "L2-进气门2", "L2-排气门2"],
+      "start": 1750,
+      "duration": 2000,
+      "ease": "outQuad",
+      "props": {
+        "y": {
+          "from": 0,
+          "to": 0,
+          "keyframes": [
+            { "at": 20, "value": 12, "ease": "outCubic" },
+            { "at": 45, "value": 0, "ease": "inCubic" }
+          ]
+        }
+      },
+      "stagger": { "step": 140, "from": "first" }
+    },
+    {
+      "id": "L2-飞轮与凸轮轴同步旋转",
+      "targets": ["L2-飞轮十字辐", "L2-飞轮横辐", "L2-凸轮轴齿心", "L2-张紧轮"],
+      "start": 1680,
+      "duration": 2900,
+      "ease": "linear",
+      "props": { "rotate": { "from": 0, "to": 1440 } }
+    },
+    {
+      "id": "L2-点火脉冲1-3-4-2",
+      "targets": ["L2-燃烧脉冲1", "L2-燃烧脉冲3", "L2-燃烧脉冲4", "L2-燃烧脉冲2"],
+      "start": 1820,
+      "duration": 1800,
+      "ease": "outExpo",
+      "props": {
+        "opacity": {
+          "from": 0,
+          "to": 0,
+          "keyframes": [
+            { "at": 16, "value": 0.96, "ease": "outQuad" },
+            { "at": 48, "value": 0.1, "ease": "inQuad" }
+          ]
+        },
+        "scale": {
+          "from": 0.5,
+          "to": 0.5,
+          "keyframes": [
+            { "at": 16, "value": 1.25, "ease": "outCubic" },
+            { "at": 52, "value": 0.7, "ease": "inCubic" }
+          ]
+        }
+      },
+      "stagger": { "step": 280, "from": "first" }
+    },
+    {
+      "id": "L3-图签标注显现",
+      "targets": ["L3-技术参数", "L3-图签框", "L3-图签分隔线", "L3-图签文本"],
+      "start": 1400,
+      "duration": 680,
+      "ease": "outCubic",
+      "props": {
+        "y": { "from": 18, "to": 0 },
+        "opacity": { "from": 0, "to": 1 }
+      },
+      "stagger": { "step": 70, "from": "first" }
+    }
+  ]
+}

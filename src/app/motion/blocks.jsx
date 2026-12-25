@@ -237,7 +237,11 @@ export function useBlocks({
 
 export function BlockLibrary({ api }) {
   const { current, group, choose, mode, setMode, saved, store, apply, msg, doc } = api;
-  const [board, setBoard] = useState(false);
+  const [board, setBoard] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("board") === "1",
+  );
   const [tab, setTab] = useState("动作");
   const [query, search] = useState("");
   const options = [...blocks, ...saved].filter((r) => (r.category + r.name).includes(query.trim()));

@@ -108,6 +108,12 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
       const cx = 256;
       const cy = photoBody ? 246 : 234;
       const r = photoBody ? 144 : 158;
+      if (photoShape === "original") {
+        const scale = (2 * r * photoZoom) / Math.max(photo.width, photo.height);
+        const w = photo.width * scale, h = photo.height * scale;
+        ctx.drawImage(photo, cx - w / 2 + photoX, cy - h / 2 + photoY, w, h);
+        return;
+      }
       const clipPath = new Path2D();
       if (photoShape === "face") {
         clipPath.addPath(new Path2D(outline));

@@ -5,6 +5,10 @@ import { BASE, normalize } from "./schema.mjs";
 
 // Each cue waits for the preceding event tree to settle. A stable virtual
 // clock drives the same callbacks used by the interactive Anime.js players.
+export function compileBoard(doc) {
+  return compileFlow(doc, null);
+}
+
 export function compileFlow(doc, plan) {
   const scene = normalize(doc);
   const clips = flowNodes(doc).filter((c) => c.actions.length);
@@ -66,15 +70,7 @@ export function compileFlow(doc, plan) {
     () => {},
     trace,
   );
-  if (!plan.length) throw Error("请添加一个触发步骤");
-  for (const cue of plan) {
-    const i = clips.findIndex((c) => c.ids.has(cue.id));
-    if (i < 0) throw Error("触发对象没有动画，请重新选择");
-    const gap = cue.delay ?? 0;
-    if (!Number.isInteger(gap) || gap < 0 || gap > 60000)
-      throw Error("等待时间需为 0 到 60000 毫秒的整数");
-    now += gap;
-    engine.fire(i);
+  function drain() {
     while (jobs.size) {
       let key, job;
       for (const [id, j] of jobs)
@@ -87,6 +83,30 @@ export function compileFlow(doc, plan) {
       jobs.delete(key);
       now = job.at;
       job.fn();
+    }
+  }
+  if (plan === null) {
+    // Preserve the existing placement and stagger of independent tracks.
+    // Linked receivers are scheduled by their upstream node, never twice.
+    const incoming = new Set(clips.flatMap((c) => c.edges).filter(Boolean));
+    const messages = new Set(clips.map((c) => c.logic.emit).filter(Boolean));
+    let roots = clips.filter((c) => !incoming.has(c.id) && !messages.has(c.logic.listen));
+    if (!roots.length) roots = clips.filter((c) => c.trigger);
+    if (!roots.length) throw Error("添加动作或设置一个触发入口后即可预览");
+    for (const c of roots) clock.setTimeout(() => engine.fire(clips.indexOf(c)), c.start);
+    drain();
+    now = Math.max(now, doc.duration || 0);
+  } else {
+    if (!plan.length) throw Error("请添加一个触发步骤");
+    for (const cue of plan) {
+      const i = clips.findIndex((c) => c.ids.has(cue.id));
+      if (i < 0) throw Error("触发对象没有动画，请重新选择");
+      const gap = cue.delay ?? 0;
+      if (!Number.isInteger(gap) || gap < 0 || gap > 60000)
+        throw Error("等待时间需为 0 到 60000 毫秒的整数");
+      now += gap;
+      engine.fire(i);
+      drain();
     }
   }
   engine.dispose();

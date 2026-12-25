@@ -81,6 +81,15 @@ export function normalize(doc) {
   for (const layer of layers) {
     object(layer, "图层");
     id(layer.id, layerIds, "图层");
+    if (layer.flowParents !== undefined) {
+      check(
+        Array.isArray(layer.flowParents) &&
+          layer.flowParents.every(
+            (g) => typeof g?.name === "string" && g.name.trim() && typeof g.collapsed === "boolean",
+          ),
+        "嵌套容器无效",
+      );
+    }
     if (layer.flowGroup !== undefined) {
       object(layer.flowGroup, "子流程");
       check(

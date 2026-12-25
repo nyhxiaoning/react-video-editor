@@ -18,7 +18,9 @@ export function captureObject(doc, layer, name) {
 }
 
 export function captureFlow(doc, name, positions) {
-  const layers = doc.layers.filter((l) => l.flowGroup?.name === name);
+  const layers = doc.layers.filter(
+    (l) => l.flowGroup?.name === name || l.flowParents?.some((g) => g.name === name),
+  );
   const copy = captureLayers(doc, layers, name, true);
   for (const l of copy.layers) l.flowPosition = positions?.get(l.id) || l.flowPosition;
   return copy;
@@ -52,6 +54,7 @@ function captureLayers(doc, layers, name, flow) {
     }
     delete l.flowPosition;
     delete l.flowGroup;
+    delete l.flowParents;
     remapLinks(l, () => undefined);
   }
   return copy;
@@ -110,7 +113,13 @@ function insertLayers(doc, object, point, flow, y = 42) {
     l.id = id;
     if (flow) {
       if (l.group) l.group = prefix + " / " + l.group;
-      l.flowGroup = { name: prefix, collapsed: true };
+      const stack = [...(l.flowParents || []), l.flowGroup].filter(Boolean);
+      const inner = stack
+        .slice(stack.findIndex((g) => g.name === name) + 1)
+        .map((g) => ({ ...g, name: prefix + " / " + g.name }));
+      const nested = [{ name: prefix, collapsed: true }, ...inner];
+      l.flowParents = nested.length > 1 ? nested.slice(0, -1) : undefined;
+      l.flowGroup = nested.at(-1);
     } else if (l.group || layers.length > 1) l.group = prefix;
   }
   if (flow) {

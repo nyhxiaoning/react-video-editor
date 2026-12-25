@@ -18,7 +18,9 @@ export function createLogic(
   clips.forEach((clip, i) => clip.ids.forEach((id) => byId.set(id, i)));
   const states = new Map();
   function log(i, kind, detail) {
+    const parent = [...(runs.get(i)?.ctx.path || [])].at(-1);
     trace({
+      from: clips[parent]?.ids.values().next().value,
       id: clips[i].ids.values().next().value,
       name: clips[i].name,
       kind,

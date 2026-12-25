@@ -16,14 +16,16 @@ export function flowNodes(doc) {
     n.actions.sort((a, b) => a.start - b.start);
     n.next = byLayer.get(n.logic.next);
     n.edges = outputs(n.logic).map((id) => byLayer.get(id));
-    const { flowPosition: pos, flowGroup } = doc.layers.find((l) => l.id === n.id);
-    n.group = flowGroup;
+    const layer = doc.layers.find((l) => l.id === n.id);
+    const pos = layer.flowPosition;
+    n.stack = containerStack(layer);
+    n.group = n.stack.find((g) => g.collapsed) || n.stack.at(-1);
     if ([pos?.x, pos?.y].every((v) => Number.isFinite(v) && v >= 0 && v <= 50000)) n.pos = pos;
   }
   return nodes;
 }
 
-export function arrange(nodes) {
+export function arrange(nodes, columns = 3) {
   const index = new Map(nodes.map((n) => [n.id, n]));
   const incoming = new Set(nodes.flatMap((n) => n.edges || [n.next]));
   const positions = new Map();
@@ -35,7 +37,7 @@ export function arrange(nodes) {
     for (const n of queue) {
       if (!n || positions.has(n.id)) continue;
       const i = positions.size;
-      positions.set(n.id, { x: 44 + (i % 3) * 348, y: 42 + Math.floor(i / 3) * 334 });
+      positions.set(n.id, { x: 44 + (i % columns) * 348, y: 42 + Math.floor(i / columns) * 334 });
       for (const id of n.edges || [n.next]) queue.push(index.get(id));
     }
   }
@@ -72,9 +74,9 @@ export function projectFlow(nodes) {
     owner = new Map(),
     visible = [];
   for (const n of nodes) {
-    if (n.group) {
-      if (!groups.has(n.group.name)) groups.set(n.group.name, []);
-      groups.get(n.group.name).push(n);
+    for (const g of n.stack || []) {
+      if (!groups.has(g.name)) groups.set(g.name, []);
+      groups.get(g.name).push(n);
     }
     const root = n.group?.collapsed ? groups.get(n.group.name)[0] : n;
     owner.set(n.id, root);
@@ -88,4 +90,43 @@ export function projectFlow(nodes) {
       if (to && from !== to) links.push({ from, to, source: n, slot });
     });
   return { groups, visible, links };
+}
+
+// Snap an input to a nearby free sequential output. Never replace a wire.
+export function snapInput(nodes, visible, positions, node, point, zoom) {
+  if (node.group?.collapsed || !node.actions.length || nodes.some((n) => n.edges.includes(node.id)))
+    return;
+  let best,
+    limit = 29;
+  for (const from of visible) {
+    if (
+      from === node ||
+      from.group?.collapsed ||
+      !from.actions.length ||
+      from.logic.next ||
+      (from.logic.mode && from.logic.mode !== "single")
+    )
+      continue;
+    const left = positions.get(from.id);
+    const distance = Math.hypot(point.x - left.x - 300, point.y - left.y) * zoom;
+    if (distance >= limit || connect(nodes, from.id, node.id)) continue;
+    limit = distance;
+    best = { from, pos: { x: left.x + 300, y: left.y } };
+  }
+  return best;
+}
+
+export function containerStack(layer) {
+  return [...(layer.flowParents || []), layer.flowGroup].filter(Boolean);
+}
+
+export function editStack(doc, node, group, key) {
+  let stack = node.stack || [];
+  if (!key) stack = [group, ...stack];
+  else stack = stack.flatMap((g) => (g.name !== key ? [g] : group ? [group] : []));
+  for (const layer of doc.layers) {
+    if (!node.ids.has(layer.id)) continue;
+    layer.flowParents = stack.length > 1 ? stack.slice(0, -1) : undefined;
+    layer.flowGroup = stack.at(-1);
+  }
 }

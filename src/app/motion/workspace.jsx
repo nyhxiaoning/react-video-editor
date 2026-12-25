@@ -533,6 +533,8 @@ export default function Workspace({ runtimeSource }) {
     }
   }
   async function exportFile(format, source = doc) {
+    // The return-to-project snapshot belongs only to this editing session.
+    const omitExample = (key, value) => key === "exampleSource" ? undefined : value;
     try {
       setError("");
       if (format === "mp4") {
@@ -540,7 +542,7 @@ export default function Workspace({ runtimeSource }) {
         const res = await fetch("/api/motion/render", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(source),
+          body: JSON.stringify(source, omitExample),
         });
         if (!res.ok) throw new Error((await res.text()).slice(0, 400));
         download("motion.mp4", await res.blob());
@@ -549,7 +551,7 @@ export default function Workspace({ runtimeSource }) {
       else
         download(
           "motion.json",
-          new Blob([JSON.stringify(source, null, 2) + "\n"], { type: "application/json" }),
+          new Blob([JSON.stringify(source, omitExample, 2) + "\n"], { type: "application/json" }),
         );
     } catch (err) {
       setError(err.message);

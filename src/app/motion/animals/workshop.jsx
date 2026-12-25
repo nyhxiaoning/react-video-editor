@@ -36,8 +36,8 @@ const PHOTO_MODES = [
   },
   {
     id: "fill",
-    title: "不替换覆盖 · 填充脸部",
-    short: "不替换覆盖",
+    title: "保留五官 · 叠加贴图",
+    short: "叠加贴图",
     desc: "保留原动物全部结构、耳朵与眨眼五官，仅将图片覆盖脸部底纹",
   },
 ];
@@ -174,7 +174,7 @@ function AvatarModeModal({ pending, baseSettings, onCancel, onConfirm }) {
                 <span>裁剪形状：</span>
                 {[
                   ["circle", "圆形"],
-                  ["rounded", "圆角"],
+                  ["rounded", "圆角"], ["original", "原图"],
                   ["face", "萌脸轮廓"],
                 ].map(([id, text]) => (
                   <button
@@ -190,7 +190,7 @@ function AvatarModeModal({ pending, baseSettings, onCancel, onConfirm }) {
               <label className="aw-inline-check">
                 <input
                   type="checkbox"
-                  checked={draft.photoBorder ?? true}
+                  disabled={draft.photoShape === "original"} checked={draft.photoShape !== "original" && (draft.photoBorder ?? true)}
                   onChange={(e) => patch({ photoBorder: e.target.checked })}
                 />
                 添加贴纸白边与轮廓线
@@ -301,8 +301,8 @@ export default function Workshop() {
         throw Error();
       const img = await createImageBitmap(f);
       const scale = Math.min(1, 512 / Math.max(img.width, img.height));
-      const w = Math.max(64, Math.round(img.width * scale));
-      const h = Math.max(64, Math.round(img.height * scale));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
       const c = document.createElement("canvas");
       c.width = w;
       c.height = h;
@@ -549,7 +549,7 @@ export default function Workshop() {
                         <div className="aw-shape-pills">
                           {[
                             ["circle", "圆形"],
-                            ["rounded", "圆角"],
+                            ["rounded", "圆角"], ["original", "原图"],
                             ["face", "萌脸"],
                           ].map(([id, text]) => (
                             <button
@@ -565,7 +565,7 @@ export default function Workshop() {
                         <label className="aw-inline-check">
                           <input
                             type="checkbox"
-                            checked={settings.photoBorder ?? true}
+                            disabled={settings.photoShape === "original"} checked={settings.photoShape !== "original" && (settings.photoBorder ?? true)}
                             onChange={(e) => update({ photoBorder: e.target.checked })}
                           />
                           贴纸白边描边

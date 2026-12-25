@@ -81,6 +81,70 @@ export function normalize(doc) {
   for (const layer of layers) {
     object(layer, "图层");
     id(layer.id, layerIds, "图层");
+    if (layer.flowGroup !== undefined) {
+      object(layer.flowGroup, "子流程");
+      check(
+        typeof layer.flowGroup.name === "string" &&
+          layer.flowGroup.name.trim() &&
+          typeof layer.flowGroup.collapsed === "boolean",
+        "子流程无效",
+      );
+    }
+    if (layer.logic !== undefined) {
+      object(layer.logic, "逻辑积木");
+      for (const key of ["machine", "fromState", "toState", "emit", "listen"]) {
+        const value = layer.logic[key];
+        check(
+          value === undefined || (typeof value === "string" && value.trim()),
+          "状态或广播名称无效",
+        );
+      }
+      const { mode = "single", test = "first", parallel = [], otherwise } = layer.logic;
+      check(["single", "parallel", "if", "loop"].includes(mode), "分支模式无效");
+      check(["first", "odd", "click", "variable"].includes(test), "分支条件无效");
+      check(
+        Array.isArray(parallel) && parallel.every((id) => typeof id === "string" && id.trim()),
+        "并行目标无效",
+      );
+      check(otherwise === undefined || typeof otherwise === "string", "条件分支目标无效");
+      const {
+        after,
+        waitAll = false,
+        loops = 3,
+        gap = 0,
+        write,
+        read,
+        operation = "add",
+        amount = 1,
+        compare = "gte",
+        threshold = 1,
+      } = layer.logic;
+      check(after === undefined || typeof after === "string", "汇合目标无效");
+      check(typeof waitAll === "boolean", "等待模式无效");
+      check(Number.isInteger(loops) && loops >= 1 && loops <= 100, "循环轮数应为 1 到 100 的整数");
+      check(
+        Number.isInteger(gap) && gap >= 0 && gap <= 60000,
+        "循环间隔应为 0 到 60000 毫秒的整数",
+      );
+      for (const key of [write, read])
+        check(key === undefined || (typeof key === "string" && key.trim()), "变量名不能为空");
+      check(["set", "add"].includes(operation) && Number.isFinite(amount), "变量操作无效");
+      check(
+        ["gte", "gt", "eq", "lt", "lte"].includes(compare) && Number.isFinite(threshold),
+        "变量比较无效",
+      );
+      const { delay = 0, repeat = 1, condition = "always", next } = layer.logic;
+      check(
+        Number.isInteger(delay) && delay >= 0 && delay <= 60000,
+        "等待时间应为 0 到 60000 毫秒的整数",
+      );
+      check(
+        Number.isInteger(repeat) && repeat >= 1 && repeat <= 100,
+        "播放次数应为 1 到 100 的整数",
+      );
+      check(["always", "once", "idle"].includes(condition), "触发条件无效");
+      check(next === undefined || typeof next === "string", "联动对象无效");
+    }
     check(["rect", "circle", "text"].includes(layer.type), "不支持的图层类型：" + layer.type);
     for (const key of ["x", "y", "width", "height"]) {
       number(layer[key], layer.id + "." + key, ["width", "height"].includes(key) ? 1 : -Infinity);
@@ -93,6 +157,21 @@ export function normalize(doc) {
       typeof (layer.type === "text" ? layer.color : layer.fill) === "string",
       layer.id + " 缺少颜色",
     );
+    if (layer.mountAngle !== undefined) number(layer.mountAngle, layer.id + ".mountAngle");
+    if (layer.mountScale !== undefined) number(layer.mountScale, layer.id + ".mountScale", 0.00001);
+    if (layer.part === "trace")
+      check(
+        typeof layer.bitmap === "string" &&
+          layer.bitmap.length < 3000000 &&
+          /^data:image\/(?:webp|jpeg|png);base64,[a-zA-Z0-9+/]+=*$/.test(layer.bitmap),
+        layer.id + " 图片格式无效",
+      );
+    if (layer.part !== undefined) {
+      check(typeof layer.part === "string" && layer.type !== "text", layer.id + " 零件类型无效");
+    }
+    if (layer.phase !== undefined) number(layer.phase, layer.id + ".phase");
+    if (layer.pivotY !== undefined) number(layer.pivotY, layer.id + ".pivotY");
+    if (layer.pivotX !== undefined) number(layer.pivotX, layer.id + ".pivotX");
     tracks.set(layer.id, {});
   }
   let duration = doc.duration === undefined ? 0 : number(doc.duration, "duration", 0);
@@ -100,6 +179,8 @@ export function normalize(doc) {
     object(a, "动效");
     id(a.id, animIds, "动效");
     const path = "动效 " + a.id;
+    if (a.block !== undefined)
+      check(typeof a.block === "string" && a.block.trim(), path + " 积木名称无效");
     number(a.start, path + ".start", 0);
     check(number(a.duration, path + ".duration") > 0, path + " 时长必须大于零");
     check(EASES.includes(a.ease), path + " 不支持的缓动：" + a.ease);
@@ -144,4 +225,3 @@ export function normalize(doc) {
     layers: layers.map((layer) => ({ ...layer, tracks: tracks.get(layer.id) })),
   };
 }
-

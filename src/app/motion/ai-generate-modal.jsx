@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { PRESET_MODULES } from "../../../motion/modules.mjs";
+import { ModuleThumbnail, useModuleFilter } from "./module-library";
 import {
   RiAddLine,
   RiCheckLine,
@@ -78,6 +80,25 @@ const PROMPT_TEMPLATES = [
   },
 ];
 
+const parameterNames = { x: "横坐标", y: "纵坐标", radius: "半径", angle: "转角 °", stroke: "行程", width: "宽度", height: "高度", text: "文字", label: "标签", title: "标题", cycles: "往复次数", phase:"曲柄相位 °", ignition:"点火序号 0–3" };
+
+function PlacementRow({ item, name, onChange, onRemove }) {
+  return <div className="ms-placement">
+    <div><strong>{name}</strong><button type="button" onClick={onRemove}>移除</button></div>
+    <div className="ms-placement-fields">
+      {Object.entries(item.params).map(([key,value]) => {
+        const numeric = typeof value === "number";
+        return <label key={key}>{parameterNames[key] ?? key}
+          {key === "cycles" ? <select value={value} onChange={e => onChange(key, Number(e.target.value))}>
+            <option value="1">1</option><option value="2">2</option>
+          </select> : <input type={numeric ? "number" : "text"} value={value} step={numeric ? "any" : undefined}
+            onChange={e => onChange(key,numeric ? Number(e.target.value) : e.target.value)}/>}
+        </label>;
+      })}
+    </div>
+  </div>;
+}
+
 export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
   const [tab, setTab] = useState("generate");
   const [configs, setConfigs] = useState([]);
@@ -97,6 +118,12 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
   const [fetchedModels, setFetchedModels] = useState([]);
   const [fetchingModels, setFetchingModels] = useState(false);
   const [fetchModelsMsg, setFetchModelsMsg] = useState("");
+  const [modulesList, setModulesList] = useState([]);
+  const moduleFilter=useModuleFilter(modulesList);
+  const [placements, setPlacements] = useState([{ type: "BlueprintFrame", params: { title: "AI 机械总成" } }]);
+  const [modulePrompt, setModulePrompt] = useState("");
+  const [moduleBusy, setModuleBusy] = useState(false);
+  const [moduleError, setModuleError] = useState("");
 
   async function refreshConfigs() {
     try {
@@ -111,11 +138,83 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
     }
   }
 
+  async function refreshModules() {
+    try {
+      const res = await fetch("/api/motion/modules");
+      if (res.ok) {
+        const data = await res.json();
+        setModulesList(data.modules || []);
+      }
+    } catch {
+      // ignore
+    }
+  }
+
   useEffect(() => {
-    if (open) refreshConfigs();
+    if (open) {
+      if(open==="configs")setTab("configs");
+      refreshConfigs();
+      refreshModules();
+    }
   }, [open]);
 
   if (!open) return null;
+
+  async function handleGenerateModule() {
+    if (!modulePrompt.trim() || moduleBusy) return;
+    setModuleBusy(true);
+    setModuleError("");
+    try {
+      const res = await fetch("/api/motion/modules", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "generate",
+          prompt: modulePrompt.trim(),
+          configId: selectedConfigId || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "生成模组失败");
+      setModulePrompt("");
+      await refreshModules();
+      if (data.module) {
+        setPlacements((prev) => [
+          ...prev,
+          { type: data.module.type, params: data.module.defaultParams || { x: 540, y: 260 } },
+        ]);
+      }
+    } catch (err) {
+      setModuleError(err instanceof Error ? err.message : "生成模组失败");
+    } finally {
+      setModuleBusy(false);
+    }
+  }
+
+  async function handleComposeModules() {
+    if (placements.length === 0 || moduleBusy) return;
+    setModuleBusy(true);
+    setModuleError("");
+    try {
+      const res = await fetch("/api/motion/modules", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "compose", placements }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "合成失败");
+      setPendingResult({
+        doc: data.doc,
+        meta: { provider: "modules", model: `${placements.length} 个模组合成` },
+        title: `模组拼装 (${placements.length})`,
+      });
+      setTab("generate");
+    } catch (err) {
+      setModuleError(err instanceof Error ? err.message : "合成失败");
+    } finally {
+      setModuleBusy(false);
+    }
+  }
 
   async function handleGenerate() {
     if (!prompt.trim() || generating) return;
@@ -326,6 +425,9 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
               <RiSparkling2Line />
               AI 生成制造图
             </button>
+            <button data-active={tab === "modules"} onClick={() => setTab("modules")}>
+              模组拼装 ({modulesList.length})
+            </button>
             <button data-active={tab === "configs"} onClick={() => setTab("configs")}>
               <RiSettings3Line />
               大模型配置 ({configs.length})
@@ -461,6 +563,94 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
                 <RiPlayCircleLine />
                 {generating ? "正在构建 L0–L3 制造图…" : "AI 生成并载入工作台"}
               </button>
+            </div>
+          </div>
+        ) : tab === "modules" ? (
+          <div className="ms-modal-body ms-paste-body" style={{ gap: "12px" }}>
+            <div className="ms-ai-presets">
+              <span>1. 模组库（预置模组 + AI 生成的可复用模组，点击加入拼装）</span>
+              {moduleFilter.controls}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "8px", marginTop: "6px" }}>
+                {moduleFilter.matches.map((m) => (
+                  <div key={m.type} className="ms-ai-cfg-card" style={{ gap: "6px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
+                      {m.builtin && <ModuleThumbnail mod={PRESET_MODULES.find(p => p.type === m.type)}/>}
+                      <strong style={{ fontSize: "12px" }}>{m.name}</strong>
+                      <span className="ms-ai-badge">{m.builtin ? "内置" : "AI模组"}</span>
+                    </div>
+                    <div style={{ fontSize: "11px", opacity: 0.75 }}>{m.description}</div>
+                    <button
+                      type="button"
+                      className="ms-ai-fetch-btn"
+                      onClick={() =>
+                        setPlacements((prev) => [
+                          ...prev,
+                          { type: m.type, params: { ...(m.defaultParams || { x: 540, y: 260 }) } },
+                        ])
+                      }
+                    >
+                      + 加入拼装
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="ms-ai-cfg-card" style={{ gap: "8px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <strong style={{ fontSize: "12px" }}>2. 当前拼装清单 ({placements.length} 个)</strong>
+                <div style={{ display: "flex", gap: "6px" }}>
+                  <button
+                    type="button"
+                    className="ms-ai-fetch-btn"
+                    onClick={() => setPlacements([])}
+                    disabled={placements.length === 0}
+                  >
+                    清空
+                  </button>
+                  <button
+                    type="button"
+                    className="ms-tpl-load"
+                    onClick={handleComposeModules}
+                    disabled={placements.length === 0 || moduleBusy}
+                  >
+                    {moduleBusy ? "合成中…" : "合成并预览"}
+                  </button>
+                </div>
+              </div>
+              {placements.length > 0 && (
+                <div className="ms-placements">
+                  {placements.map((p,idx) => (
+                    <PlacementRow key={p.type+"-"+idx} item={p}
+                      name={modulesList.find(m=>m.type===p.type)?.name ?? p.type}
+                      onRemove={() => setPlacements(prev => prev.filter((_,i)=>i!==idx))}
+                      onChange={(key,value) => setPlacements(prev => prev.map((row,i) =>
+                        i===idx ? {...row,params:{...row.params,[key]:value}} : row))}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="ms-ai-cfg-card" style={{ gap: "8px" }}>
+              <strong style={{ fontSize: "12px" }}>3. 让 AI 生成新模组（自动加入上方模组库复用）</strong>
+              <div className="ms-ai-models-row">
+                <input
+                  placeholder="描述单个部件，如：带散热片的伺服电机、行星减速器"
+                  value={modulePrompt}
+                  onChange={(e) => setModulePrompt(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="ms-tpl-load"
+                  onClick={handleGenerateModule}
+                  disabled={moduleBusy || !modulePrompt.trim()}
+                  style={{ whiteSpace: "nowrap" }}
+                >
+                  {moduleBusy ? "生成中…" : "AI 生成新模组"}
+                </button>
+              </div>
+              {moduleError && <div className="ms-ai-models-hint" style={{ color: "#ff8a8a" }}>{moduleError}</div>}
             </div>
           </div>
         ) : tab === "configs" ? (

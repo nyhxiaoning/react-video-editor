@@ -1,0 +1,119 @@
+import { createLogic } from "./logic.mjs";
+import { flowNodes } from "./flow.mjs";
+import { targetStart } from "./object-blocks.mjs";
+import { BASE, normalize } from "./schema.mjs";
+
+// Each cue waits for the preceding event tree to settle. A stable virtual
+// clock drives the same callbacks used by the interactive Anime.js players.
+export function compileFlow(doc, plan) {
+  const scene = normalize(doc);
+  const clips = flowNodes(doc).filter((c) => c.actions.length);
+  const jobs = new Map(),
+    events = [],
+    animations = [],
+    played = new Set();
+  let now = 0,
+    steps = 0,
+    serial = 0,
+    engine;
+  const clock = {
+    setTimeout(fn, ms) {
+      const key = ++serial;
+      jobs.set(key, { at: now + ms, fn });
+      return key;
+    },
+    clearTimeout(key) {
+      jobs.delete(key);
+    },
+  };
+  const trace = (entry) => {
+    if (events.length >= 10000) throw Error("调试记录过多，请减少循环轮数");
+    events.push({ ...entry, at: now });
+  };
+  const players = clips.map((c, i) => {
+    let job;
+    return {
+      seek() {},
+      pause() {
+        if (jobs.has(job))
+          throw Error(c.name + " 的播放被其他分支打断，请用等待全部完成或空闲时响应");
+      },
+      play() {
+        for (const a of c.actions) {
+          a.targets.forEach((id, index) => {
+            if (!c.ids.has(id)) return;
+            if (animations.length >= 20000) throw Error("时间轴过长，请减少动作数量或循环轮数");
+            const { stagger, ...copy } = a;
+            const start = now + (targetStart(a, index) - c.start);
+            animations.push({
+              ...copy,
+              id: a.id + " · " + (animations.length + 1),
+              start,
+              targets: [id],
+            });
+            played.add(id);
+          });
+        }
+        job = clock.setTimeout(() => engine.complete(i), c.end - c.start);
+      },
+    };
+  });
+  engine = createLogic(
+    clips,
+    players,
+    () => {},
+    clock,
+    () => {},
+    trace,
+  );
+  if (!plan.length) throw Error("请添加一个触发步骤");
+  for (const cue of plan) {
+    const i = clips.findIndex((c) => c.ids.has(cue.id));
+    if (i < 0) throw Error("触发对象没有动画，请重新选择");
+    const gap = cue.delay ?? 0;
+    if (!Number.isInteger(gap) || gap < 0 || gap > 60000)
+      throw Error("等待时间需为 0 到 60000 毫秒的整数");
+    now += gap;
+    engine.fire(i);
+    while (jobs.size) {
+      let key, job;
+      for (const [id, j] of jobs)
+        if (!job || j.at < job.at) {
+          job = j;
+          key = id;
+        }
+      if (++steps > 20000 || job.at > 3600000)
+        throw Error("执行时间过长，请拆分编排或减少循环次数");
+      jobs.delete(key);
+      now = job.at;
+      job.fn();
+    }
+  }
+  engine.dispose();
+  const ran = animations.length > 0;
+  // Unvisited branches retain their initial pose, including initially hidden parts.
+  for (const l of scene.layers) {
+    if (played.has(l.id)) continue;
+    const props = {};
+    for (const [key, track] of Object.entries(l.tracks)) {
+      const v = track[0].from;
+      if (v !== BASE[key]) props[key] = { from: v, to: v };
+    }
+    if (Object.keys(props).length)
+      animations.push({
+        id: "初态 · " + (animations.length + 1),
+        targets: [l.id],
+        props,
+        start: 0,
+        duration: 1,
+        ease: "linear",
+      });
+  }
+  const result = {
+    ...doc,
+    animations: structuredClone(animations.sort((a, b) => a.start - b.start)),
+    duration: Math.max(now, 1),
+  };
+  const normalized = normalize(result);
+  return { result, scene: normalized, events, ran };
+}

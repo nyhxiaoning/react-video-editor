@@ -1,4 +1,5 @@
 "use client";
+import { remapLinks } from "../../../motion/routes.mjs";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   RiArrowGoBackLine,
@@ -9,12 +10,12 @@ import {
   RiPlayFill,
   RiPauseFill,
   RiSkipBackFill,
-  RiStackLine,
   RiTimeLine,
   RiContrast2Fill,
   RiArrowDownSLine,
   RiSlideshow3Line,
   RiLayoutGridLine,
+  RiImageLine,
   RiSparkling2Line,
 } from "@remixicon/react";
 import demo from "../../../motion/demo.json";
@@ -23,6 +24,16 @@ import { normalize, toRemotionTSX } from "../../../motion/core.mjs";
 import SourcePanel from "./source-panel";
 import TemplateModal from "./template-modal";
 import AIGenerateModal from "./ai-generate-modal";
+import { radialCopies } from "../../../motion/primitives.mjs";
+import { partStyle } from "../../../motion/part-art.mjs";
+import ImageModal from "./image-modal";
+import LayerPainterModal from "./layer-painter-modal";
+import AssemblyControls from "./assembly-controls";
+import { useBlocks, BlockLibrary, Program } from "./blocks";
+import AnimalLibrary from "./animals/library";
+import { insertAnimal, castSheet } from "./animals/collection.mjs";
+import ModuleLibrary from "./module-library";
+import { moduleDepth } from "../../../motion/modules.mjs";
 import { AnimationFields, LayerFields, names, marks } from "./fields";
 import { createPreview } from "./preview.mjs";
 import "./studio.css";
@@ -67,7 +78,11 @@ const accents = ["#c5ed94", "#d1b7ed", "#ffb795", "#9ed9df"];
 export default function Workspace({ runtimeSource }) {
   const [sourceOpen, setSourceOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
+  const [imageImport, setImageImport] = useState(null);
+  const [paintTarget, setPaintTarget] = useState(null);
   const [aiOpen, setAiOpen] = useState(false);
+  const [moveTogether, setMoveTogether] = useState(true);
+  const [libraryTab, setLibraryTab] = useState("layers");
   const sliderGesture = useRef(null);
   const keepPlaying = useRef(false);
   const [doc, setDoc] = useState(demo);
@@ -83,6 +98,23 @@ export default function Workspace({ runtimeSource }) {
   const history = useRef({ past: [], future: [] });
   const [, refreshHistory] = useState(0);
   const scene = useMemo(() => normalize(doc), [doc]);
+  const art = useMemo(
+    () =>
+      new Map(
+        doc.layers
+          .filter(
+            (l) =>
+              l.part ||
+              l.mountAngle ||
+              l.mountScale ||
+              l.phase ||
+              l.pivotX !== undefined ||
+              l.pivotY !== undefined,
+          )
+          .map((l) => [l.id, partStyle(l)]),
+      ),
+    [doc.layers],
+  );
   const { canvas, duration } = scene;
   const stageBox = useRef(null);
   const stageNodes = useRef(new Map());
@@ -92,6 +124,10 @@ export default function Workspace({ runtimeSource }) {
   const layer = selection.type === "layer" && doc.layers.find((l) => l.id === selection.id);
   const animation =
     selection.type === "animation" && doc.animations.find((a) => a.id === selection.id);
+
+  const blockApi=useBlocks({doc,bake,exportFile,rendering,travel,history,error,scene,stageBox,setMoveTogether,layer,animation,change,select,position,keepPlaying,setPlaying,seek,pause,setError,
+    togglePlay:()=>{keepPlaying.current=true;player.current.play();setPlaying(true)}
+  });
 
   useLayoutEffect(() => {
     const box = stageBox.current;
@@ -182,7 +218,20 @@ export default function Workspace({ runtimeSource }) {
       setPlaying(true);
     }
   }
+  function moveLayer(d, target, dx, dy, together) {
+    for (const item of d.layers) {
+      if (item.id === target.id || (together && target.group && item.group === target.group)) {
+        item.x += dx;
+        item.y += dy;
+      }
+    }
+  }
   function updateLayer(values) {
+    if (moveTogether && layer.group && ("x" in values || "y" in values)) {
+      return change((d) =>
+        moveLayer(d, layer, (values.x ?? layer.x) - layer.x, (values.y ?? layer.y) - layer.y, true),
+      );
+    }
     return change((d) =>
       Object.assign(
         d.layers.find((l) => l.id === layer.id),
@@ -228,6 +277,7 @@ export default function Workspace({ runtimeSource }) {
   }
   useEffect(() => {
     function keys(e) {
+      if (e.target.closest?.("dialog")) return;
       if (e.target.closest?.("input,textarea,select,[contenteditable=true]")) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
@@ -282,11 +332,65 @@ export default function Workspace({ runtimeSource }) {
     };
     if (change((d) => d.layers.push(item))) select({ type: "layer", id });
   }
-  function removeLayer() {
+  function addDrawnLayer() {
+    const id = unique(doc.layers, "绘制图层");
+    const size = Math.max(120, Math.round(Math.min(canvas.width, canvas.height) * 0.42));
+    const blankPng =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    const item = {
+      id,
+      type: "rect",
+      part: "trace",
+      bitmap: blankPng,
+      fill: "#ffffff",
+      x: Math.round((canvas.width - size) / 2),
+      y: Math.round((canvas.height - size) / 2),
+      width: size,
+      height: size,
+      pivotX: Math.round(size / 2),
+      pivotY: Math.round(size / 2),
+    };
+    if (change((d) => d.layers.push(item))) {
+      select({ type: "layer", id });
+      setPaintTarget(item);
+    }
+  }
+  function makeArray(count, radius, spin) {
+    const prefix = unique(
+      doc.layers.map((l) => ({ id: l.group })),
+      "环形阵列",
+    );
+    const copies = radialCopies(layer, prefix, count, radius);
     if (
       change((d) => {
-        d.layers = d.layers.filter((l) => l.id !== layer.id);
-        for (const a of d.animations) a.targets = a.targets.filter((id) => id !== layer.id);
+        d.layers.push(...copies);
+        if (spin)
+          d.animations.push({
+            id: unique(d.animations, "阵列旋转"),
+            targets: copies.map((l) => l.id),
+            start: 0,
+            duration: duration || 4800,
+            ease: "linear",
+            props: { rotate: { from: 0, to: 360 } },
+          });
+      })
+    ) {
+      setMoveTogether(true);
+      select({ type: "layer", id: copies[0].id });
+    }
+  }
+  function removeLayer(whole = false) {
+    if (
+      change((d) => {
+        const removed = new Set(
+          d.layers
+            .filter((l) => l.id === layer.id || (whole && layer.group && l.group === layer.group))
+            .map((l) => l.id),
+        );
+        d.layers = d.layers.filter((l) => !removed.has(l.id));
+        const fallback = layer.group && d.layers.find((l) => l.group === layer.group);
+        for (const l of d.layers) remapLinks(l, id => removed.has(id) ? fallback?.id : id);
+        for (const a of d.animations) a.targets = a.targets.filter((id) => !removed.has(id));
         d.animations = d.animations.filter((a) => a.targets.length);
       })
     )
@@ -295,6 +399,8 @@ export default function Workspace({ runtimeSource }) {
   function renameLayer(id) {
     const ok = change((d) => {
       d.layers.find((l) => l.id === layer.id).id = id;
+      for (const l of d.layers) remapLinks(l, key => key === layer.id ? id : key);
+      if (Array.isArray(d.flowPlan)) for (const cue of d.flowPlan) if (cue?.id === layer.id) cue.id = id;
       for (const a of d.animations) a.targets = a.targets.map((t) => (t === layer.id ? id : t));
     });
     if (ok) select({ type: "layer", id });
@@ -342,7 +448,45 @@ export default function Workspace({ runtimeSource }) {
     loadDocument(tpl.doc, tpl.name, tpl.defaultLayer);
   }
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("template");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("library") === "blocks") setLibraryTab("blocks");
+    if (params.get("library") === "animals") setLibraryTab("animals");
+    if (params.get("template") === "animal-cast") {
+      setLibraryTab("animals");
+      const initial = project.current;
+      let cancelled = false;
+      Promise.resolve()
+        .then(async () => {
+          if (cancelled) return;
+          const sheet = await castSheet();
+          if (!cancelled && initial === project.current)
+            loadDocument(sheet, "动物全员合照", "虎斑猫 1 / 脸部");
+        })
+        .catch((err) => setError(err.message));
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (params.has("realistic")) {
+      try {
+        const realistic = JSON.parse(sessionStorage.getItem("motion-realistic"));
+        loadDocument(realistic.doc, realistic.name, realistic.doc?.layers?.[0]?.id);
+        setLibraryTab("animals");
+      } catch {
+        setError("没有找到该写实动物项目，请从动物工坊重新进入。");
+      }
+      return;
+    }
+    if (params.has("sticker")) {
+      try {
+        const sticker = JSON.parse(sessionStorage.getItem("motion-sticker"));
+        loadDocument(sticker.doc, sticker.name, "脸部");
+      } catch {
+        setError("没有找到这张表情，请从动物表情工坊重新打开。");
+      }
+      return;
+    }
+    const id = params.get("template");
     if (!id) return;
     const tpl = getTemplateById(id);
     if (tpl) loadTemplate(tpl);
@@ -352,6 +496,10 @@ export default function Workspace({ runtimeSource }) {
     const file = e.target.files[0];
     e.target.value = "";
     if (!file) return;
+    if (file.type.startsWith("image/")) {
+      setImageImport({ file });
+      return;
+    }
     try {
       const data = JSON.parse(await file.text());
       loadDocument(data, file.name.replace(/\.json$/i, ""));
@@ -359,7 +507,32 @@ export default function Workspace({ runtimeSource }) {
       setError(err.message);
     }
   }
-  async function exportFile(format) {
+  function bake(result, plan) {
+    pause();
+    const original = { ...doc, flowPlan: plan };
+    const ok = change((draft) => {
+      Object.assign(draft, result, { flowSource: original, flowPlan: plan });
+    });
+    if (ok) {
+      position.current = 0;
+      select({ type: "layer", id: doc.layers[0]?.id });
+    }
+    return ok;
+  }
+  function restoreFlow() {
+    if (!confirm("恢复生成前的项目？当前时间轴修改可通过撤销找回。")) return;
+    try {
+      normalize(doc.flowSource);
+      pause();
+      record(doc);
+      position.current = 0;
+      select({ type: "layer", id: doc.flowSource.layers[0]?.id });
+      replace(doc.flowSource);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  async function exportFile(format, source = doc) {
     try {
       setError("");
       if (format === "mp4") {
@@ -367,21 +540,54 @@ export default function Workspace({ runtimeSource }) {
         const res = await fetch("/api/motion/render", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(doc),
+          body: JSON.stringify(source),
         });
         if (!res.ok) throw new Error((await res.text()).slice(0, 400));
         download("motion.mp4", await res.blob());
       } else if (format === "tsx")
-        download("Video.tsx", new Blob([toRemotionTSX(doc)], { type: "text/plain" }));
+        download("Video.tsx", new Blob([toRemotionTSX(source)], { type: "text/plain" }));
       else
         download(
           "motion.json",
-          new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" }),
+          new Blob([JSON.stringify(source, null, 2) + "\n"], { type: "application/json" }),
         );
     } catch (err) {
       setError(err.message);
     } finally {
       setRendering(false);
+    }
+  }
+
+  function appendAnimal(source, label) {
+    pause();
+    let id;
+    if (
+      change((next) => {
+        id = insertAnimal(next, source, label, Math.round(position.current));
+      })
+    ) {
+      setMoveTogether(true);
+      select({ type: "layer", id });
+    }
+  }
+
+  function appendPresetModule(mod) {
+    const prefix = unique(
+      doc.layers.map((l) => ({ id: l.group })),
+      mod.name,
+    );
+    const built = mod.build(mod.defaultParams, prefix);
+    if (
+      change((next) => {
+        const firstFront = next.layers.findIndex(
+          (l) => moduleDepth(l.moduleType) > moduleDepth(mod.type),
+        );
+        next.layers.splice(firstFront < 0 ? next.layers.length : firstFront, 0, ...built.layers);
+        next.animations.push(...built.animations);
+      })
+    ) {
+      setMoveTogether(true);
+      select({ type: "layer", id: built.layers[0].id });
     }
   }
 
@@ -418,10 +624,15 @@ export default function Workspace({ runtimeSource }) {
           <input
             hidden
             type="file"
-            accept=".json,application/json"
+            accept=".json,application/json,image/jpeg,image/png,image/webp"
             ref={upload}
             onChange={importFile}
           />
+          {doc.flowSource && <button className="ms-ai-btn" onClick={restoreFlow}>恢复原编排</button>}
+          <button onClick={() => setImageImport({})}>
+            <RiImageLine />
+            图片转模型
+          </button>
           <button className="ms-ai-btn" onClick={() => setAiOpen(true)}>
             <RiSparkling2Line />
             AI 生成制造图
@@ -471,42 +682,76 @@ export default function Workspace({ runtimeSource }) {
       )}
       <div className="ms-body">
         <aside className="ms-library">
-          <div className="ms-paneltitle">
-            <RiStackLine />
-            图层 <small>{doc.layers.length}</small>
-          </div>
-          <div className="ms-add">
-            {Object.keys(names).map((type) => (
-              <button key={type} onClick={() => addLayer(type)}>
-                <b>{marks[type]}</b>
-                {names[type]}
-              </button>
-            ))}
-          </div>
-          <div className="ms-list">
-            {[...doc.layers].reverse().map((l) => (
+          <div className="ms-library-tabs">
+            {[
+              ["layers", "图层"],
+              ["modules", "模组"],
+              ["animals", "动物"],
+              ["blocks", "积木"],
+            ].map(([key, title]) => (
               <button
-                data-selected={layer?.id === l.id}
-                key={l.id}
-                onClick={() => select({ type: "layer", id: l.id })}
+                key={key}
+                aria-pressed={libraryTab === key}
+                onClick={() => setLibraryTab(key)}
               >
-                <span className="ms-symbol">{marks[l.type]}</span>
-                <span>{l.id}</span>
-                <i style={{ backgroundColor: l.fill || l.color }} />
+                {title}
               </button>
             ))}
           </div>
-          <div className="ms-libraryfoot">
-            <button className="ms-library-tpl" onClick={() => setAiOpen(true)}>
-              <RiSparkling2Line />
-              AI 生成机械制造图
-            </button>
-            <button className="ms-library-tpl" onClick={() => setTemplateOpen(true)}>
-              <RiLayoutGridLine />
-              复杂制造图模版 ({MOTION_TEMPLATES.length})
-            </button>
-            <a href="/">← 视频剪辑器</a>
-          </div>
+          {libraryTab === "blocks" ? <BlockLibrary api={blockApi}/> : libraryTab === "animals" ? (
+            <AnimalLibrary insert={appendAnimal} open={loadDocument} onError={setError} />
+          ) : (
+            <>
+              {libraryTab === "layers" ? (
+                <>
+                  <div className="ms-add" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
+                    {Object.keys(names).map((type) => (
+                      <button key={type} onClick={() => addLayer(type)}>
+                        <b>{marks[type]}</b>
+                        {names[type]}
+                      </button>
+                    ))}
+                    <button onClick={addDrawnLayer} title="新建透明画板图层并使用写实毛羽画笔与贴图">
+                      <b>✎</b>
+                      绘制
+                    </button>
+                  </div>
+                  <div className="ms-list">
+                    {[...doc.layers].reverse().map((l) => (
+                      <button
+                        data-selected={libraryTab==="blocks"?blockApi.targets.includes(l.id):layer?.id === l.id}
+                        key={l.id}
+                        onClick={() => select({ type: "layer", id: l.id })}
+                      >
+                        <span className="ms-symbol">{marks[l.type]}</span>
+                        <span>{l.id}</span>
+                        <i style={{ backgroundColor: l.fill || l.color }} />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <ModuleLibrary
+                  onAdd={appendPresetModule}
+                  onOpenExample={(id) => loadTemplate(getTemplateById(id))}
+                />
+              )}
+              <div className="ms-libraryfoot">
+                <button className="ms-library-tpl" onClick={() => setAiOpen(true)}>
+                  <RiSparkling2Line />
+                  AI 生成机械制造图
+                </button>
+                <button className="ms-library-tpl" onClick={() => setTemplateOpen(true)}>
+                  <RiLayoutGridLine />
+                  动效模板 ({MOTION_TEMPLATES.length})
+                </button>
+                <a href="/motion/animals" target="_blank" rel="noreferrer">
+                  写实动物绘制与贴图工坊 ↗
+                </a>
+                <a href="/">← 视频剪辑器</a>
+              </div>
+            </>
+          )}
         </aside>
         <section className="ms-view">
           <div className="ms-viewhead">
@@ -535,6 +780,7 @@ export default function Workspace({ runtimeSource }) {
               >
                 <div
                   className="ms-stage"
+                  {...(libraryTab==="blocks"?blockApi.dropProps:{})}
                   style={{
                     width: canvas.width,
                     height: canvas.height,
@@ -546,7 +792,7 @@ export default function Workspace({ runtimeSource }) {
                     <div
                       key={l.id}
                       data-layer={l.id}
-                      data-selected={layer?.id === l.id}
+                      data-selected={libraryTab==="blocks"?blockApi.targets.includes(l.id):layer?.id === l.id}
                       ref={(node) => {
                         if (node) stageNodes.current.set(l.id, node);
                         else stageNodes.current.delete(l.id);
@@ -554,11 +800,9 @@ export default function Workspace({ runtimeSource }) {
                       className="ms-object"
                       onPointerDown={(e) => {
                         select({ type: "layer", id: l.id });
+                        const together = moveTogether && !e.altKey;
                         beginEdit(e, (d, dx, dy) =>
-                          Object.assign(
-                            d.layers.find((i) => i.id === l.id),
-                            { x: Math.round(l.x + dx / scale), y: Math.round(l.y + dy / scale) },
-                          ),
+                          moveLayer(d, l, Math.round(dx / scale), Math.round(dy / scale), together),
                         );
                       }}
                       style={{
@@ -570,6 +814,7 @@ export default function Workspace({ runtimeSource }) {
                         backgroundColor: l.type === "text" ? undefined : l.fill,
                         borderRadius: l.type === "circle" ? "50%" : 0,
                         fontSize: l.type === "text" ? l.fontSize : 16,
+                        ...art.get(l.id),
                       }}
                     >
                       {l.type === "text" && l.text}
@@ -625,13 +870,35 @@ export default function Workspace({ runtimeSource }) {
                 <strong>{layer?.id || animation?.id || "未选择"}</strong>
               </div>
             </div>
+            {libraryTab==="blocks"&&<Program api={blockApi}/>}
+            {layer?.group && (
+              <label className="ms-group-move">
+                <input
+                  type="checkbox"
+                  checked={moveTogether}
+                  onChange={(e) => setMoveTogether(e.target.checked)}
+                />
+                整体移动模组
+              </label>
+            )}
+            {layer?.group && moveTogether && (
+              <AssemblyControls
+                key={"mount-" + layer.id}
+                layer={layer}
+                layers={doc.layers}
+                change={change}
+                remove={() => removeLayer(true)}
+              />
+            )}
             {layer && (
               <LayerFields
                 key={layer.id}
                 layer={layer}
                 update={updateLayer}
+                makeArray={makeArray}
                 rename={renameLayer}
-                remove={removeLayer}
+                remove={() => removeLayer()}
+                onPaint={(target) => setPaintTarget(target)}
               />
             )}
             {animation && (
@@ -668,6 +935,7 @@ export default function Workspace({ runtimeSource }) {
             <code>
               {Math.round(ms)} <em>/ {Math.round(duration)} ms</em>
             </code>
+            <button className="ms-block-entry" aria-pressed={libraryTab==="blocks"} onClick={()=>setLibraryTab("blocks")}>动作积木</button>
             <button className="ms-newtrack" onClick={() => addAnimation()}>
               <RiAddLine />
               新建动效
@@ -764,6 +1032,32 @@ export default function Workspace({ runtimeSource }) {
         }
         currentDoc={doc}
       />
+      {imageImport && (
+        <ImageModal
+          configOpen={!!aiOpen}
+          file={imageImport.file}
+          onClose={() => setImageImport(null)}
+          onApply={(next, name) => {
+            loadDocument(next, name);
+            setImageImport(null);
+            setLibraryTab("layers");
+          }}
+          onConfig={() => setAiOpen("configs")}
+        />
+      )}
+      {paintTarget && (
+        <LayerPainterModal
+          layer={paintTarget}
+          onClose={() => setPaintTarget(null)}
+          onApply={(values) => {
+            change((d) => {
+              const target = d.layers.find((l) => l.id === paintTarget.id);
+              if (target) Object.assign(target, values);
+            });
+            setPaintTarget(null);
+          }}
+        />
+      )}
       <AIGenerateModal
         open={aiOpen}
         onClose={() => setAiOpen(false)}

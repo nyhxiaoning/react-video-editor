@@ -13,7 +13,7 @@ export const geminiAdapter: TextProviderAdapter = {
   capabilities: {
     serviceType: "text",
     modes: ["sync"],
-    input: ["text"],
+    input: ["text", "image-base64"],
     output: ["json"],
     supportsIdempotencyKey: false,
     supportsCancellation: true,
@@ -32,7 +32,7 @@ export const geminiAdapter: TextProviderAdapter = {
       .filter((m) => m.role !== "system")
       .map((m) => ({
         role: m.role === "assistant" ? "model" : "user",
-        parts: [{ text: m.content }],
+        parts: [{ text: m.content }, ...(m.image ? [{ inlineData: m.image }] : [])],
       }));
 
     const body: Record<string, unknown> = {

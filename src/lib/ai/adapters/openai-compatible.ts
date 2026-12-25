@@ -37,7 +37,7 @@ export const openAICompatibleAdapter: TextProviderAdapter = {
   capabilities: {
     serviceType: "text",
     modes: ["sync"],
-    input: ["text"],
+    input: ["text", "image-base64"],
     output: ["json"],
     supportsIdempotencyKey: false,
     supportsCancellation: true,
@@ -49,7 +49,13 @@ export const openAICompatibleAdapter: TextProviderAdapter = {
     const url = `${base}/chat/completions`;
     const body: Record<string, unknown> = {
       model: ctx.model,
-      messages: request.messages,
+      messages: request.messages.map(({ role, content, image }) => ({
+        role,
+        content: image ? [
+          { type: "text", text: content },
+          { type: "image_url", image_url: { url: `data:${image.mimeType};base64,${image.data}` } },
+        ] : content,
+      })),
       temperature: request.temperature ?? 0.35,
       max_tokens: request.maxTokens ?? 4096,
     };

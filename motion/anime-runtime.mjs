@@ -1,6 +1,6 @@
 import { createTimeline } from "animejs";
 
-// Each segment has its own Anime.js target. This preserves held values when
+// Keep discontinuous segments on different targets to preserve held values when
 // seeking backwards across a gap followed by a discontinuous starting value.
 export function createMotionTimeline(
   nodes,
@@ -35,12 +35,25 @@ export function createMotionTimeline(
   configure((id, property, { from, to, duration, ease }, start) => {
     const properties = tracks.get(id).properties;
     if (!properties.has(property)) properties.set(property, []);
-    const segment = { start, end: start + duration, from, to, value: from };
-    properties.get(property).push(segment);
-    timeline.add(segment, { value: [from, to], duration, ease }, start);
+    const segments = properties.get(property);
+    const last = segments.at(-1);
+    // A dense mechanical track can have hundreds of samples. Submit a
+    // continuous run as one Anime.js keyframe sequence, not one child per sample.
+    const frame = { from, to, duration, ease };
+    if (last && Math.abs(last.end - start) < 1e-7 && last.to === from) {
+      last.frames.push(frame);
+      last.end = start + duration;
+      last.to = to;
+    } else {
+      segments.push({ start, end: start + duration, from, to, value: from, frames: [frame] });
+    }
   });
   for (const { properties } of tracks.values()) {
-    for (const segments of properties.values()) segments.sort((a, b) => a.start - b.start);
+    for (const segments of properties.values()) {
+      segments.sort((a, b) => a.start - b.start);
+      for (const segment of segments)
+        timeline.add(segment, { value: segment.frames }, segment.start);
+    }
   }
   timeline.add({ elapsed: 0 }, { elapsed: 1, duration: Math.max(1, duration), ease: "linear" }, 0);
   const player = {

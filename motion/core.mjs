@@ -1,3 +1,4 @@
+import { partStyle } from "./part-art.mjs";
 import { BASE, families, normalize } from "./schema.mjs";
 export { BASE, EASES, normalize } from "./schema.mjs";
 
@@ -22,8 +23,36 @@ export function easeAt(name, p) {
 
 export function toRemotionTSX(doc) {
   const { canvas, duration, layers } = normalize(doc);
+  const hasParts = layers.some(
+    (l) =>
+      l.part ||
+      l.mountAngle ||
+      l.mountScale ||
+      l.phase ||
+      l.pivotX !== undefined ||
+      l.pivotY !== undefined,
+  );
   const renderLayers = layers.map(
-    ({ id, type, x, y, width, height, fill, color, text, fontSize, tracks }) => ({
+    ({
+      id,
+      type,
+      x,
+      y,
+      width,
+      height,
+      fill,
+      color,
+      text,
+      fontSize,
+      tracks,
+      part,
+      phase,
+      pivotX,
+      pivotY,
+      mountAngle,
+      mountScale,
+      bitmap,
+    }) => ({
       id,
       type,
       x,
@@ -31,6 +60,25 @@ export function toRemotionTSX(doc) {
       width,
       height,
       ...(type === "text" ? { color, text, fontSize } : { fill }),
+      ...((part ||
+        mountAngle ||
+        mountScale ||
+        phase ||
+        pivotX !== undefined ||
+        pivotY !== undefined) && {
+        appearance: partStyle({
+          part,
+          phase,
+          pivotX,
+          pivotY,
+          fill,
+          width,
+          height,
+          mountAngle,
+          mountScale,
+          bitmap,
+        }),
+      }),
       tracks,
     }),
   );
@@ -53,7 +101,7 @@ type Segment = { start: number; end: number; from: number; to: number; ease: str
 type Layer = {
   id: string; type: string; x: number; y: number; width: number; height: number;
   fill?: string; color?: string; text?: string; fontSize?: number;
-  tracks: Partial<Record<Prop, Segment[]>>;
+  tracks: Partial<Record<Prop, Segment[]>>;${hasParts ? "\n  appearance?: CSSProperties;" : ""}
 };
 const layers: Layer[] = ${JSON.stringify(renderLayers, null, 2)};
 const base = ${JSON.stringify(BASE)};
@@ -87,7 +135,7 @@ export function MotionVideo() {
         color: l.color, font: "bold " + (l.fontSize ?? 16) + "px/1.05 Arial, sans-serif",
         whiteSpace: "pre-wrap", overflowWrap: "anywhere", overflow: "hidden",
         transform: "translate("+v("x")+"px,"+v("y")+"px) rotate("+v("rotate")+"deg) scale("+v("scale")+")",
-        opacity: v("opacity"),
+        opacity: v("opacity"),${hasParts ? "\n        ...l.appearance," : ""}
       };
       return <div key={l.id} style={style}>{l.type === "text" ? l.text : null}</div>;
     })}

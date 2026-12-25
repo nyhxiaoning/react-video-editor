@@ -79,7 +79,7 @@ export interface ProviderContext {
 }
 
 export interface TextRequest {
-  messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
+  messages: Array<{ role: "system" | "user" | "assistant"; content: string; image?: { mimeType: "image/jpeg"; data: string } }>;
   temperature?: number;
   maxTokens?: number;
   responseFormat?: "text" | "json";

@@ -1,0 +1,181 @@
+.flow-debug {
+  width: 94vw;
+  height: 89dvh;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #464e52;
+  border-radius: 13px;
+  color: #f0f1ee;
+  background: #202426;
+  font-size: 13px;
+}
+.flow-debug[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.flow-debug::backdrop {
+  background: #090b0dde;
+}
+.fd-row,
+.fd-state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.fd-row strong {
+  font-size: 16px;
+  margin-right: auto;
+}
+.fd-row button,
+.fd-plan button,
+.fd-plan select,
+.fd-plan input {
+  background: #303639;
+  border: 1px solid #474f51;
+  color: inherit;
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12px;
+  min-width: 0;
+}
+.fd-row button:hover,
+.fd-plan button:hover {
+  border-color: var(--accent);
+}
+.fd-row .fd-accent {
+  background: var(--accent);
+  color: #222e20;
+  font-weight: bold;
+}
+.fd-layout,
+.fd-replay {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  gap: 14px;
+  grid-template-columns: 196px minmax(0, 1fr);
+}
+.fd-replay {
+  grid-template-columns: minmax(0, 1fr) minmax(210px, 25%);
+}
+.fd-plan,
+.fd-log {
+  background: #181c1e;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+}
+.fd-plan p,
+.fd-empty {
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.7;
+}
+.fd-plan p {
+  margin: 8px 0;
+}
+.fd-plan > div,
+.fd-plan label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.fd-plan > div {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.fd-plan label {
+  grid-template-columns: minmax(0, 1fr);
+  color: #c6d4ce;
+  font-size: 12px;
+}
+.fd-plan button {
+  width: 100%;
+}
+.fd-plan > button,
+.fd-log strong,
+.flow-debug footer {
+  color: var(--accent);
+}
+.fd-empty {
+  display: grid;
+  place-content: center;
+  background: #191c1d;
+  border-radius: 8px;
+}
+.fd-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+}
+.fd-screen {
+  flex: 1;
+  min-height: 180px;
+  position: relative;
+  background: #151819;
+  overflow: hidden;
+}
+.fd-screen .ms-stage {
+  pointer-events: none;
+}
+.fd-view input {
+  accent-color: var(--accent);
+  width: 100%;
+}
+.fd-view code {
+  color: #adc2c2;
+  font-size: 12px;
+}
+.fd-state code {
+  padding: 5px 9px;
+  background: #37413c;
+  border-radius: 5px;
+  color: #c4efde;
+}
+.fd-log b {
+  display: block;
+  position: sticky;
+  top: -12px;
+  padding: 9px 0;
+  background: #181c1e;
+}
+.fd-log button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  width: 100%;
+  text-align: left;
+  gap: 5px;
+  padding: 9px;
+  border-left: 3px solid transparent;
+  font-size: 12px;
+}
+.fd-log button span {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+  color: #c8cdce;
+}
+.fd-log button[aria-current="true"] {
+  border-color: var(--accent);
+  background: #304033;
+}
+.fd-log button:hover {
+  background: #2c3234;
+}
+@media (max-width: 900px) {
+  .fd-layout {
+    grid-template-columns: 139px minmax(0, 1fr);
+  }
+  .fd-replay {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 65% 32%;
+  }
+  .fd-plan {
+    padding: 6px;
+  }
+}

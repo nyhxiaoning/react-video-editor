@@ -10,6 +10,7 @@ import {
   RiPlayCircleLine,
 } from "@remixicon/react";
 import { MOTION_TEMPLATES } from "../../../motion/templates/index.mjs";
+import { PartPreview } from "./module-library";
 import { normalize } from "../../../motion/schema.mjs";
 
 function BlueprintPreview({ doc }) {
@@ -23,6 +24,7 @@ function BlueprintPreview({ doc }) {
       if (!rot) continue;
       const to = rot.to ?? 0;
       const from = rot.from ?? 0;
+      for (const t of a.targets) map.set(t, from);
       if (Math.abs(to - from) <= 60 && to !== 0) {
         for (const t of a.targets) map.set(t, to);
       }
@@ -38,10 +40,12 @@ function BlueprintPreview({ doc }) {
     >
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid meet">
         {layers.map((l) => {
+          if (l.part?.startsWith("tabby-") && animations.some(a=>a.props.opacity?.from===0 && a.targets.includes(l.id)))return null;
           const cx = l.x + l.width / 2;
           const cy = l.y + l.height / 2;
           const deg = staticRotations.get(l.id);
           const transform = deg ? `rotate(${deg} ${cx} ${cy})` : undefined;
+          if (l.part || l.phase || l.pivotX!==undefined) return <PartPreview key={l.id} layer={l} rotation={deg} />;
           if (l.type === "circle") {
             return (
               <ellipse
@@ -144,7 +148,7 @@ export default function TemplateModal({
           <div className="ms-modal-title">
             <RiLayoutGridLine />
             <div>
-              <strong>复杂制造图模版与案例导入中心</strong>
+              <strong>动效模板与案例导入中心</strong>
               <small>基于 Anime.js v4 模块化时间轴 · 支持一键载入、JSON 粘贴与本地文件导入</small>
             </div>
           </div>
@@ -154,7 +158,7 @@ export default function TemplateModal({
               onClick={() => setTab("gallery")}
             >
               <RiLayoutGridLine />
-              制造图模版库 ({MOTION_TEMPLATES.length})
+              动效模板库 ({MOTION_TEMPLATES.length})
             </button>
             <button
               data-active={tab === "paste"}

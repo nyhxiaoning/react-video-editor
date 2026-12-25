@@ -15,7 +15,6 @@ import { core } from "@/lib/project";
 import { IProject } from "@openvideo/core";
 import { useProjectStore } from "@/stores/project-store";
 import Header from "./header";
-import { data } from "./data";
 
 export default function Editor({
   initialDesign,
@@ -29,14 +28,12 @@ export default function Editor({
   const [isReady, setIsReady] = useState(false);
   const [isWebCodecsSupported, setIsWebCodecsSupported] = useState(true);
 
-  // Load default template on mount
+  // Start with a usable project even when remote example assets are unavailable.
   useEffect(() => {
     resetProject();
     core.project.new();
-    setTimeout(() => {
-      core.project.import(data);
-    }, 500);
-  }, [resetProject]);
+    if (initialDesign) core.project.import(initialDesign);
+  }, [resetProject, initialDesign]);
 
   useEffect(() => {
     const checkSupport = async () => {

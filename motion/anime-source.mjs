@@ -32,6 +32,7 @@ function createLayers(container, {canvas, layers}) {
       borderRadius: l.type === "circle" ? "50%" : "0", backgroundColor: l.fill ?? "",
       color: l.color ?? "", font: "bold " + (l.fontSize ?? 16) + "px/1.05 Arial, sans-serif",
       whiteSpace: "pre-wrap", overflowWrap: "anywhere" });
+    if (l.part || l.mountAngle || l.mountScale || l.phase || l.pivotX !== undefined || l.pivotY !== undefined) Object.assign(node.style, partStyle(l));
     if (l.type === "text") node.textContent = l.text;
     nodes.set(l.id, node);
     stage.append(node);

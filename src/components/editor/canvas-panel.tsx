@@ -83,30 +83,18 @@ export function CanvasPanel({ onReady }: CanvasPanelProps) {
       previewScale: 0.75,
     });
 
-    // Initialize fonts and notify when ready
-    const initializeStudio = async () => {
-      if (!studioRef.current) return;
+    // Font loading is optional and must not block canvas initialization.
+    let active = true;
+    void fontManager.loadFonts([
+      { name: editorFont.fontFamily, url: editorFont.fontUrl },
+    ]).catch((error) => console.warn("Failed to load editor font:", error));
 
-      try {
-        await Promise.all([
-          fontManager.loadFonts([
-            {
-              name: editorFont.fontFamily,
-              url: editorFont.fontUrl,
-            },
-          ]),
-          studioRef.current.ready,
-        ]);
-
-        // If there's initial data from the project store, load it now
-
-        onReadyRef.current?.();
-      } catch (error) {
-        console.error("Failed to initialize studio:", error);
-      }
-    };
-
-    initializeStudio();
+    void studioRef.current.ready.then(() => {
+      if (active) onReadyRef.current?.();
+    }).catch((error) => {
+      console.error("Failed to initialize studio:", error);
+      if (active) onReadyRef.current?.();
+    });
 
     // Update global store
     setStudio(studioRef.current);
@@ -142,6 +130,7 @@ export function CanvasPanel({ onReady }: CanvasPanelProps) {
 
     // Cleanup function
     return () => {
+      active = false;
       // Disconnect ResizeObserver
       if (resizeObserver && parentElement) {
         resizeObserver.unobserve(parentElement);

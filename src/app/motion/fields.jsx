@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { Field } from "./field";
 import { Keyframes } from "./keyframes";
 import { BASE, EASES } from "../../../motion/core.mjs";
@@ -7,7 +8,48 @@ export const names = { rect: "矩形", circle: "圆形", text: "文字" };
 export const marks = { rect: "□", circle: "○", text: "T" };
 const propNames = { x: "位移 X", y: "位移 Y", rotate: "旋转 °", scale: "缩放", opacity: "透明度" };
 
-export function LayerFields({ layer, update, rename, remove }) {
+function ArrayTool({ makeArray }) {
+  const [count, setCount] = useState(12);
+  const [radius, setRadius] = useState(160);
+  const [spin, setSpin] = useState(true);
+  return (
+    <details className="ms-array ms-group">
+      <summary>环形阵列</summary>
+      <small>以当前图形中心为轴，保留原图形并生成一组副本。</small>
+      <div className="ms-pair">
+        <Field
+          label="阵列数量"
+          type="number"
+          value={count}
+          onCommit={(v) => {
+            if (!Number.isInteger(v) || v < 2 || v > 64) return false;
+            setCount(v);
+            return true;
+          }}
+        />
+        <Field
+          label="阵列半径"
+          type="number"
+          value={radius}
+          onCommit={(v) => {
+            if (!Number.isFinite(v) || v < 1) return false;
+            setRadius(v);
+            return true;
+          }}
+        />
+      </div>
+      <label>
+        <input type="checkbox" checked={spin} onChange={(e) => setSpin(e.target.checked)} />{" "}
+        自动添加一圈旋转
+      </label>
+      <div className="ms-actions">
+        <button onClick={() => makeArray(count, radius, spin)}>生成环形阵列</button>
+      </div>
+    </details>
+  );
+}
+
+export function LayerFields({ layer, update, rename, remove, makeArray, onPaint }) {
   const field = (key, label, type = "number") => (
     <Field label={label} value={layer[key]} type={type} onCommit={(v) => update({ [key]: v })} />
   );
@@ -27,29 +69,57 @@ export function LayerFields({ layer, update, rename, remove }) {
           {field("height", "高度")}
         </div>
       </div>
+      {!layer.part && !layer.group && <ArrayTool makeArray={makeArray} />}
       <div className="ms-group">
-        <h3>外观</h3>
-        <div className="ms-color">
-          {field(color, "颜色", "text")}
-          <input
-            type="color"
-            aria-label="选择颜色"
-            value={/^#[0-9a-f]{6}$/i.test(layer[color]) ? layer[color] : "#000000"}
-            onChange={(e) => update({ [color]: e.target.value })}
+        <h3>零件转轴 · 相对左上角</h3>
+        <div className="ms-pair">
+          <Field
+            label="轴心 X"
+            type="number"
+            value={layer.pivotX ?? layer.width / 2}
+            onCommit={(pivotX) => update({ pivotX })}
+          />
+          <Field
+            label="轴心 Y"
+            type="number"
+            value={layer.pivotY ?? layer.height / 2}
+            onCommit={(pivotY) => update({ pivotY })}
           />
         </div>
-        {layer.type === "text" && (
-          <>
-            {field("fontSize", "字号")}
-            <Field
-              multi
-              label="文字内容"
-              value={layer.text}
-              onCommit={(text) => update({ text })}
-            />
-          </>
-        )}
       </div>
+      {layer.part !== "trace" && (
+        <div className="ms-group">
+          <h3>外观</h3>
+          <div className="ms-color">
+            {field(color, "颜色", "text")}
+            <input
+              type="color"
+              aria-label="选择颜色"
+              value={/^#[0-9a-f]{6}$/i.test(layer[color]) ? layer[color] : "#000000"}
+              onChange={(e) => update({ [color]: e.target.value })}
+            />
+          </div>
+          {layer.type === "text" && (
+            <>
+              {field("fontSize", "字号")}
+              <Field
+                multi
+                label="文字内容"
+                value={layer.text}
+                onCommit={(text) => update({ text })}
+              />
+            </>
+          )}
+        </div>
+      )}
+      {layer.type !== "text" && onPaint && (
+        <div className="ms-group">
+          <h3>绘制与材质贴图</h3>
+          <div className="ms-actions">
+            <button onClick={() => onPaint(layer)}>打开画笔与贴图编辑器</button>
+          </div>
+        </div>
+      )}
       <button className="ms-danger" onClick={remove}>
         删除图层
       </button>

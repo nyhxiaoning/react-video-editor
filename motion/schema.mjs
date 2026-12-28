@@ -78,6 +78,9 @@ export function normalize(doc) {
   const layerIds = new Set();
   const animIds = new Set();
   const tracks = new Map();
+  const owner = new Map();
+  const firstEnd = new Map();
+  const blockStarts = new Map();
   for (const layer of layers) {
     object(layer, "图层");
     id(layer.id, layerIds, "图层");
@@ -182,6 +185,7 @@ export function normalize(doc) {
     if (layer.pivotY !== undefined) number(layer.pivotY, layer.id + ".pivotY");
     if (layer.pivotX !== undefined) number(layer.pivotX, layer.id + ".pivotX");
     tracks.set(layer.id, {});
+    owner.set(layer.id, layer.group || layer);
   }
   let duration = doc.duration === undefined ? 0 : number(doc.duration, "duration", 0);
   for (const a of animations) {
@@ -191,6 +195,7 @@ export function normalize(doc) {
     if (a.block !== undefined)
       check(typeof a.block === "string" && a.block.trim(), path + " 积木名称无效");
     number(a.start, path + ".start", 0);
+    if (a.block) blockStarts.set(a.id, a.start);
     check(number(a.duration, path + ".duration") > 0, path + " 时长必须大于零");
     check(EASES.includes(a.ease), path + " 不支持的缓动：" + a.ease);
     check(Array.isArray(a.targets) && a.targets.length, path + " 至少需要一个目标图层");
@@ -208,6 +213,8 @@ export function normalize(doc) {
       const start = a.start + offset * step;
       const end = number(start + a.duration, path + " 结束时间");
       duration = Math.max(duration, end);
+      const group = owner.get(target);
+      firstEnd.set(group, Math.min(firstEnd.get(group) ?? Infinity, end));
       for (const [prop, pair] of Object.entries(a.props)) {
         check(Object.hasOwn(BASE, prop), path + " 不支持的属性：" + prop);
         const list = (tracks.get(target)[prop] ??= []);
@@ -220,6 +227,11 @@ export function normalize(doc) {
   for (const [target, properties] of tracks) {
     for (const [prop, list] of Object.entries(properties)) {
       list.sort((a, b) => a.start - b.start);
+      // A later block may be the first to animate this property, including on
+      // static members of the group. Its "from" applies only when it starts.
+      const first = list[0];
+      if (blockStarts.get(first.id) >= firstEnd.get(owner.get(target)) && first.from !== BASE[prop])
+        first.initial = BASE[prop];
       for (let i = 1; i < list.length; i++) {
         check(
           list[i].start >= list[i - 1].end,

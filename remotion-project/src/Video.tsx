@@ -9,7 +9,7 @@ export const COMPOSITION = {
   "durationInFrames": 108
 };
 type Prop = "x" | "y" | "rotate" | "scale" | "opacity";
-type Segment = { start: number; end: number; from: number; to: number; ease: string; id: string };
+type Segment = { initial?: number; start: number; end: number; from: number; to: number; ease: string; id: string };
 type Layer = {
   id: string; type: string; x: number; y: number; width: number; height: number;
   fill?: string; color?: string; text?: string; fontSize?: number;
@@ -393,7 +393,7 @@ function ease(name: string, p: number) {
 }
 function sample(layer: Layer, prop: Prop, ms: number) {
   const segments = layer.tracks[prop] ?? [];
-  let value = segments[0]?.from ?? base[prop];
+  let value = segments[0]?.initial ?? segments[0]?.from ?? base[prop];
   for (const s of segments) {
     if (ms < s.start) break;
     if (ms < s.end) return s.from + (s.to-s.from)*ease(s.ease, (ms-s.start)/(s.end-s.start));

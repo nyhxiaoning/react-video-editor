@@ -21,6 +21,26 @@ export function easeAt(name, p) {
   return name.startsWith("out") ? 1 - curve(1 - p) : curve(p);
 }
 
+export function samplePose(tracks, time) {
+  const pose = { ...BASE };
+  for (const prop of Object.keys(BASE)) {
+    const segments = tracks?.[prop] || [];
+    if (!segments.length) continue;
+    let v = segments[0].initial ?? segments[0].from;
+    for (const s of segments) {
+      if (time < s.start) break;
+      if (time < s.end) {
+        const p = (time - s.start) / Math.max(1e-6, s.end - s.start);
+        v = s.from + (s.to - s.from) * easeAt(s.ease, p);
+        break;
+      }
+      v = s.to;
+    }
+    pose[prop] = v;
+  }
+  return pose;
+}
+
 export function toRemotionTSX(doc) {
   const { canvas, duration, layers } = normalize(doc);
   const hasParts = layers.some(
@@ -97,7 +117,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 
 export const COMPOSITION = ${JSON.stringify(composition, null, 2)};
 type Prop = "x" | "y" | "rotate" | "scale" | "opacity";
-type Segment = { start: number; end: number; from: number; to: number; ease: string; id: string };
+type Segment = { initial?: number; start: number; end: number; from: number; to: number; ease: string; id: string };
 type Layer = {
   id: string; type: string; x: number; y: number; width: number; height: number;
   fill?: string; color?: string; text?: string; fontSize?: number;
@@ -116,7 +136,7 @@ function ease(name: string, p: number) {
 }
 function sample(layer: Layer, prop: Prop, ms: number) {
   const segments = layer.tracks[prop] ?? [];
-  let value = segments[0]?.from ?? base[prop];
+  let value = segments[0]?.initial ?? segments[0]?.from ?? base[prop];
   for (const s of segments) {
     if (ms < s.start) break;
     if (ms < s.end) return s.from + (s.to-s.from)*ease(s.ease, (ms-s.start)/(s.end-s.start));

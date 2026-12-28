@@ -99,6 +99,7 @@ export function createLogic(
       if (closed || runs.get(i) !== run || !ctx.valid()) return;
       run.count++;
       run.playing = true;
+      players[i].prepare?.();
       players[i].seek(time);
       log(i, "播放", run.count + " / " + (logic.repeat || 1));
       players[i].play();

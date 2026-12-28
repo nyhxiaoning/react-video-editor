@@ -6,7 +6,7 @@ import { reachableClips } from "../../../motion/routes.mjs";
 import { createLogic } from "../../../motion/logic.mjs";
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { captureObject, insertObject, members } from "../../../motion/object-blocks.mjs";
-import { createPreview } from "./preview";
+import { createClipPreview } from "./preview";
 
 const key = "motion-object-blocks-v1";
 const mime = "application/x-motion-object";
@@ -240,6 +240,7 @@ export function EventShelf({ api }) {
       ))}
       {open && (
         <EventPreview
+          doc={doc}
           scene={scene}
           clips={[...reachable]}
           stageBox={stageBox}
@@ -250,7 +251,7 @@ export function EventShelf({ api }) {
   );
 }
 
-export function EventPreview({ scene, clips, stageBox, close }) {
+export function EventPreview({ doc, scene, clips, stageBox, close }) {
   const dialog = useRef(null),
     host = useRef(null),
     players = useRef([]);
@@ -294,9 +295,7 @@ export function EventPreview({ scene, clips, stageBox, close }) {
         };
       }
       const layers = scene.layers.filter((l) => clip.ids.has(l.id));
-      const p = createPreview({ duration: clip.end, layers }, subset, undefined, () =>
-        engine.current?.complete(i),
-      );
+      const p = createClipPreview(doc, scene, clip, subset, () => engine.current?.complete(i));
       p.seek(clip.start);
       // An entrance can hide the entire hit area. Show its first visible pose while idle.
       if ([...subset.values()].every((n) => Number(n.style.opacity) === 0)) {

@@ -1,7 +1,7 @@
 "use client";
 import { useLayoutEffect, useRef } from "react";
 import { liveFlow } from "../../../motion/live-flow.mjs";
-import { createPreview } from "./preview";
+import { createClipPreview } from "./preview";
 
 export function LivePanel({ api, nodes, breaks, status, report, stop }) {
   const host = useRef(null),
@@ -24,10 +24,7 @@ export function LivePanel({ api, nodes, breaks, status, report, stop }) {
     const clips = nodes.filter((n) => n.actions.length);
     const players = clips.map((n) => {
       const members = new Map([...elements].filter(([id]) => n.ids.has(id)));
-      return createPreview(
-        { duration: n.end, layers: api.scene.layers.filter((l) => n.ids.has(l.id)) },
-        members,
-      );
+      return createClipPreview(api.doc,api.scene,n,members);
     });
     const engine = liveFlow(clips, players, breaks, report);
     runner.current = engine;

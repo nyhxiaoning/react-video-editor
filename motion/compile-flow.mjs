@@ -1,3 +1,4 @@
+import { playback } from "./flow-passes.mjs";
 import { createLogic } from "./logic.mjs";
 import { flowNodes } from "./flow.mjs";
 import { targetStart } from "./object-blocks.mjs";
@@ -11,9 +12,11 @@ export function compileBoard(doc) {
 
 export function compileFlow(doc, plan) {
   const scene = normalize(doc);
-  const clips = flowNodes(doc).filter((c) => c.actions.length);
+  const nodes = flowNodes(doc);
+  const clips = nodes.filter((c) => c.actions.length);
   const jobs = new Map(),
     events = [],
+    plays = [],
     animations = [],
     played = new Set();
   let now = 0,
@@ -35,7 +38,8 @@ export function compileFlow(doc, plan) {
     events.push({ ...entry, at: now });
   };
   const players = clips.map((c, i) => {
-    let job;
+    let job,
+      round = 0;
     return {
       seek() {},
       pause() {
@@ -43,7 +47,9 @@ export function compileFlow(doc, plan) {
           throw Error(c.name + " 的播放被其他分支打断，请用等待全部完成或空闲时响应");
       },
       play() {
-        for (const a of c.actions) {
+        const clip = playback(doc, c, ++round);
+        plays.push({ node: c, clip, round, at: now });
+        for (const a of clip.actions) {
           a.targets.forEach((id, index) => {
             if (!c.ids.has(id)) return;
             if (animations.length >= 20000) throw Error("时间轴过长，请减少动作数量或循环轮数");
@@ -58,7 +64,7 @@ export function compileFlow(doc, plan) {
             played.add(id);
           });
         }
-        job = clock.setTimeout(() => engine.complete(i), c.end - c.start);
+        job = clock.setTimeout(() => engine.complete(i), clip.end - clip.start);
       },
     };
   });
@@ -116,7 +122,7 @@ export function compileFlow(doc, plan) {
     if (played.has(l.id)) continue;
     const props = {};
     for (const [key, track] of Object.entries(l.tracks)) {
-      const v = track[0].from;
+      const v = track[0].initial ?? track[0].from;
       if (v !== BASE[key]) props[key] = { from: v, to: v };
     }
     if (Object.keys(props).length)
@@ -134,6 +140,10 @@ export function compileFlow(doc, plan) {
     animations: structuredClone(animations.sort((a, b) => a.start - b.start)),
     duration: Math.max(now, 1),
   };
+  delete result.playEdits;
   const normalized = normalize(result);
-  return { result, scene: normalized, events, ran };
+  const inactive = nodes.filter(
+    (n) => !played.has(n.id) && ![...n.ids].some((id) => played.has(id)),
+  );
+  return { result, scene: normalized, events, plays, inactive, ran };
 }

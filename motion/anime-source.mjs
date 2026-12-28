@@ -10,8 +10,8 @@ export function mountMotion(container) {
   const player = createMotionTimeline(nodes, scene.duration, add => {
     for (const layer of scene.layers) {
       for (const [property, segments] of Object.entries(layer.tracks)) {
-        for (const { start, end, from, to, ease } of segments) {
-          add(layer.id, property, { from, to, duration: end - start, ease }, start);
+        for (const { start, end, initial, from, to, ease } of segments) {
+          add(layer.id, property, { initial, from, to, duration: end - start, ease }, start);
         }
       }
     }

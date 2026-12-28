@@ -23,6 +23,9 @@ export function liveFlow(nodes, players, breaks, report) {
     },
   };
   const adapters = nodes.map((n, i) => ({
+    prepare() {
+      this.end = players[i].prepare?.() ?? n.end;
+    },
     seek(t) {
       players[i].seek(t);
     },
@@ -32,10 +35,10 @@ export function liveFlow(nodes, players, breaks, report) {
     },
     play() {
       const id = clock.setTimeout(() => {
-        players[i].seek(n.end);
+        players[i].seek(this.end);
         running.delete(i);
         engine.complete(i);
-      }, n.end - n.start);
+      }, this.end - n.start);
       running.set(i, { at: now, id });
     },
   }));

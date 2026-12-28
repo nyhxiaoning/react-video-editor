@@ -16,7 +16,7 @@ export function createMotionTimeline(
       if (!node) continue;
       const pose = { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 };
       for (const [name, segments] of properties) {
-        pose[name] = segments[0].from;
+        pose[name] = segments[0].initial ?? segments[0].from;
         for (const s of segments) {
           if (ms < s.start) break;
           pose[name] = ms >= s.end ? s.to : s.value;
@@ -32,7 +32,7 @@ export function createMotionTimeline(
     onRender: (t) => paint(t.currentTime),
     onComplete,
   });
-  configure((id, property, { from, to, duration, ease }, start) => {
+  configure((id, property, { initial, from, to, duration, ease }, start) => {
     const properties = tracks.get(id).properties;
     if (!properties.has(property)) properties.set(property, []);
     const segments = properties.get(property);
@@ -45,7 +45,15 @@ export function createMotionTimeline(
       last.end = start + duration;
       last.to = to;
     } else {
-      segments.push({ start, end: start + duration, from, to, value: from, frames: [frame] });
+      segments.push({
+        start,
+        end: start + duration,
+        initial,
+        from,
+        to,
+        value: from,
+        frames: [frame],
+      });
     }
   });
   for (const { properties } of tracks.values()) {

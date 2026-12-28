@@ -1,0 +1,64 @@
+.flow-map {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  overflow: hidden;
+  border: 1px solid #49585b;
+  border-radius: 10px;
+  background: #1b2124f5;
+  box-shadow: 0 4px 16px #0004;
+  user-select: none;
+}
+.flow-map button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 7px 9px;
+  color: #c8d7d6;
+  font-size: 11px;
+  gap: 6px;
+  background: #262e31;
+  border: none;
+}
+.flow-map button:hover {
+  color: var(--accent);
+}
+.flow-map button small {
+  margin-left: auto;
+}
+.ms .flow-map > svg {
+  display: block;
+  width: clamp(132px, 15vw, 184px);
+  height: clamp(78px, 14vh, 124px);
+  cursor: crosshair;
+  touch-action: none;
+}
+.flow-map line {
+  stroke: #829797;
+  vector-effect: non-scaling-stroke;
+}
+.flow-map [data-node] {
+  fill: #526365;
+  cursor: pointer;
+}
+.flow-map [data-folded="true"] {
+  fill: #9982bd;
+}
+.flow-map [data-active="true"] {
+  fill: var(--accent);
+}
+.flow-map [data-node]:hover {
+  stroke: white;
+  vector-effect: non-scaling-stroke;
+}
+.flow-map .flow-map-view {
+  pointer-events: none;
+  fill: #72e3ce18;
+  stroke: #82e9da;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.ms .flow-map > svg:active {
+  cursor: grabbing;
+}

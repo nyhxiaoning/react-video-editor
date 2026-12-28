@@ -125,7 +125,7 @@ export async function prepare(settings) {
     for (const l of scene.layers) {
       const value = (k) => {
         const segments = l.tracks[k] || [];
-        let v = segments[0]?.from ?? BASE[k];
+        let v = segments[0]?.initial ?? segments[0]?.from ?? BASE[k];
         for (const s of segments) {
           if (time < s.start) break;
           if (time < s.end)

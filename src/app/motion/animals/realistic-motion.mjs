@@ -1,4 +1,4 @@
-import { BASE, easeAt, normalize } from "../../../../motion/core.mjs";
+import { normalize } from "../../../../motion/core.mjs";
 import { ATMOSPHERE_TYPES, BACKDROPS, mulberry32 } from "./realistic-textures.mjs";
 
 export const BEHAVIORS = [
@@ -379,22 +379,4 @@ export function buildRealisticDoc({
   return doc;
 }
 
-export function samplePose(tracks, time) {
-  const pose = { ...BASE };
-  for (const prop of Object.keys(BASE)) {
-    const segments = tracks?.[prop] || [];
-    if (!segments.length) continue;
-    let v = segments[0].from;
-    for (const s of segments) {
-      if (time < s.start) break;
-      if (time < s.end) {
-        const p = (time - s.start) / Math.max(1e-6, s.end - s.start);
-        v = s.from + (s.to - s.from) * easeAt(s.ease, p);
-        break;
-      }
-      v = s.to;
-    }
-    pose[prop] = v;
-  }
-  return pose;
-}
+export { samplePose } from "../../../../motion/core.mjs";

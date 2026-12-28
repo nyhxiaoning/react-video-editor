@@ -2,14 +2,20 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   RiSideBarLine,
+  RiFullscreenLine,
+  RiFullscreenExitLine,
   RiArrowGoBackLine,
   RiArrowGoForwardLine,
   RiAddLine,
   RiSubtractLine,
   RiExpandWidthLine,
 } from "@remixicon/react";
+import { useBoardNavigation } from "./use-board-navigation";
+import { BoardMinimap } from "./board-minimap";
+import { BoardDivider } from "./board-divider";
 import { BoardPreview, seconds } from "./board-preview";
-import { distribute } from "../../../motion/flow-timing.mjs";
+import { ActionEditor, actionDrag } from "./action-editor";
+import { distribute, editAction, timingGroups } from "../../../motion/flow-timing.mjs";
 import { LivePanel } from "./live-panel";
 import { exampleProject, examples } from "./flow-examples.mjs";
 import {
@@ -104,8 +110,7 @@ export function FlowBoard({ api, close }) {
   const [available, measure] = useState(1060);
   const [sidebar, toggleSidebar] = useState(null);
   const [liveSidebar, setLiveSidebar] = useState(true);
-  const [manualZoom, setZoom] = useState(null),
-    [preview, setPreview] = useState(false),
+  const [preview, setPreview] = useState(false),
     [msg, say] = useState("");
   const [selected, select] = useState(api.current?.id),
     [query, search] = useState("");
@@ -180,7 +185,7 @@ export function FlowBoard({ api, close }) {
         cancel();
         mark([]);
         breaks.current.clear();
-        scroll.current.scrollTo(0, 0);
+        fitWidth();
         say(id ? "案例已载入 · 点击「实时调试」查看执行路径" : "已返回原项目");
       }
     } catch (e) {
@@ -207,11 +212,24 @@ export function FlowBoard({ api, close }) {
   const w = Math.max(362, ...extent.map((p) => p.x + 318));
   const h = Math.max(330, ...extent.map((p) => p.y + 318));
   const baseWidth = drag ? gesture.current?.baseWidth || w : w;
-  const zoom = manualZoom ?? Math.min(1, available / baseWidth);
-  function fitWidth() {
-    setZoom(null);
-    scroll.current.scrollLeft = 0;
-  }
+  const {
+    fullscreen,
+    toggleFullscreen,
+    exitFullscreen,
+    zoom,
+    zoomAt,
+    centerOn,
+    fitWidth,
+    manual,
+    handlers,
+  } = useBoardNavigation({
+    modal,
+    scroll,
+    plane,
+    gesture,
+    autoZoom: Math.min(1, available / baseWidth),
+  });
+  const fullLabel = fullscreen ? "退出全屏编辑" : "全屏编辑";
   const [library, setLibrary] = useState(() => {
     try {
       const data = JSON.parse(localStorage.getItem(storageKey) || "[]");
@@ -254,9 +272,10 @@ export function FlowBoard({ api, close }) {
     ) {
       select(id);
       say("已插入 " + item.name + " · 新副本使用独立变量");
-      const x = item.layers[0].flowPosition?.x || 44;
       requestAnimationFrame(() =>
-        scroll.current?.scrollTo(Math.max(0, x * zoom - 40), y * zoom - 32),
+        plane.current
+          ?.querySelector(`[data-flow="${CSS.escape(id)}"]`)
+          ?.scrollIntoView({ block: "nearest", inline: "nearest" }),
       );
     }
   }
@@ -327,27 +346,67 @@ export function FlowBoard({ api, close }) {
     if (patch(source, { logic: routePatch(source.logic, slot, to.id) }))
       say(source.name + " → " + to.name);
   }
+  const [actionChoice, setActionChoice] = useState(null);
+  const [addMode, setAddMode] = useState("after");
+  function chooseAction(n, id, offset) {
+    setActionChoice({ node: n.id, id });
+    show(n, offset);
+    if (sidebar === false) toggleSidebar(null);
+    if (window.matchMedia("(max-width: 770px)").matches) toggleSidebar(true);
+    requestAnimationFrame(() => modal.current?.querySelector("aside")?.scrollTo(0, 0));
+  }
+  function commitAction(n, id, patch, autoplay = true) {
+    if (live) return false;
+    const ok = change((d) => editAction(d, n, id, patch));
+    if (ok) {
+      setActionChoice({ node: n.id, id });
+      if (autoplay) show(n);
+      if (autoplay)
+        requestAnimationFrame(() =>
+          plane.current
+            ?.querySelector('.flow-segment[aria-pressed="true"]')
+            ?.scrollIntoView({ block: "nearest", inline: "nearest" }),
+        );
+      say("已更新动作 · " + id);
+    }
+    return ok;
+  }
   function add(n, item) {
     if (!n || !item) return;
     if (n.group?.collapsed) return say("请展开子流程后添加动作");
     select(n.id);
     const fixed = fit && n.actions.length;
-    let offset = 0;
+    const parallel = addMode === "parallel" && n.actions.length > 0;
+    const at = parallel ? timingGroups(n).at(-1).start : 0;
+    let added;
+    let start = 0;
     if (
       change((d) => {
-        const result = attach(d, [...n.ids], item, "after", 0);
+        const result = attach(d, [...n.ids], item, parallel ? "cursor" : "after", at);
+        if (parallel && result.shift)
+          throw Error("无法并行：同一图层的属性时间重叠，请改用顺接或调整开始时间");
+        added = result.id;
         if (fixed) {
           const updated = flowNodes(d).find((x) => x.id === n.id);
           distribute(d, updated, (n.end - n.start) * (n.logic.repeat || 1) + (n.logic.delay || 0));
-        } else if (n.actions.length) offset = Math.max(0, result.start - n.start - 150);
+        } else if (n.actions.length) start = result.start - n.start;
       })
     ) {
-      show(n, offset);
+      setActionChoice({ node: n.id, id: added });
+      show(n);
       requestAnimationFrame(() => {
         const stack = plane.current?.querySelector('[data-selected="true"] .flow-stack');
         if (stack) stack.scrollTop = stack.scrollHeight;
       });
-      say((fixed ? "已保持总时长并均分" : "已顺接") + " · " + item.name + " · " + n.name);
+      say(
+        (fixed
+          ? "已保持总时长并均分"
+          : (parallel ? "已并行" : "已顺接") + " · 从 " + seconds(start) + " 开始") +
+          " · " +
+          item.name +
+          " · " +
+          n.name,
+      );
     }
   }
   function remove(n, a) {
@@ -441,6 +500,7 @@ export function FlowBoard({ api, close }) {
   return (
     <dialog
       className="flow-board"
+      data-fullscreen={fullscreen}
       aria-label="积木编排画布"
       ref={modal}
       onCancel={(e) => {
@@ -448,6 +508,9 @@ export function FlowBoard({ api, close }) {
         if (wire) {
           e.preventDefault();
           cancel();
+        } else if (fullscreen) {
+          e.preventDefault();
+          exitFullscreen();
         } else close();
       }}
     >
@@ -522,22 +585,25 @@ export function FlowBoard({ api, close }) {
           </>
         )}
         <div className="flow-zoom">
-          <button aria-label="缩小画布" onClick={() => setZoom(Math.max(0.15, zoom - 0.1))}>
+          <button aria-label="缩小画布" onClick={() => zoomAt(zoom - 0.1)}>
             <RiSubtractLine />
           </button>
-          <button title="还原比例" onClick={() => setZoom(1)}>
+          <button title="还原比例" onClick={() => zoomAt(1)}>
             {Math.round(zoom * 100)}%
           </button>
-          <button aria-label="放大画布" onClick={() => setZoom(Math.min(1.6, zoom + 0.1))}>
+          <button aria-label="放大画布" onClick={() => zoomAt(zoom + 0.1)}>
             <RiAddLine />
           </button>
           <button
             aria-label="适应宽度"
             title="适应宽度"
-            aria-pressed={manualZoom === null}
+            aria-pressed={manual === null}
             onClick={fitWidth}
           >
             <RiExpandWidthLine />
+          </button>
+          <button aria-label={fullLabel} title={fullLabel} onClick={toggleFullscreen}>
+            {fullscreen ? <RiFullscreenExitLine /> : <RiFullscreenLine />}
           </button>
         </div>
         {!live && (
@@ -596,6 +662,14 @@ export function FlowBoard({ api, close }) {
                 >
                   ＋ 添加动作
                 </button>
+                <select
+                  aria-label="新增动作播放方式"
+                  value={addMode}
+                  onChange={(e) => setAddMode(e.target.value)}
+                >
+                  <option value="after">新增 · 顺接到末尾</option>
+                  <option value="parallel">新增 · 与末段并行</option>
+                </select>
                 <label>
                   <input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} />
                   固定总时长，自动均分
@@ -606,6 +680,14 @@ export function FlowBoard({ api, close }) {
                   <b title={active.name}>
                     {active.group?.collapsed ? active.group.name : active.name}
                   </b>
+                  {active.actions.length > 0 && !active.group?.collapsed && (
+                    <ActionEditor
+                      node={active}
+                      selected={actionChoice?.node === active.id ? actionChoice.id : null}
+                      choose={chooseAction}
+                      commit={commitAction}
+                    />
+                  )}
                   {active.actions.length > 0 && (
                     <button
                       onClick={() => {
@@ -750,7 +832,8 @@ export function FlowBoard({ api, close }) {
             </>
           )}
         </aside>
-        <div className="flow-scroll" ref={scroll}>
+        <BoardDivider sidebar />
+        <div className="flow-scroll" ref={scroll} data-free={manual !== null} {...handlers}>
           <div className="flow-bounds" style={{ width: w * zoom, height: h * zoom }}>
             <div
               ref={plane}
@@ -926,7 +1009,11 @@ export function FlowBoard({ api, close }) {
                       <b title={n.name}>{n.name}</b>
                       <small title={n.ids.size + " 层"}>
                         {n.actions.length
-                          ? seconds(n.end - n.start) + " × " + (logic.repeat || 1)
+                          ? doc.playEdits?.some(
+                              (e) => e.node === n.id && e.round <= (logic.repeat || 1),
+                            )
+                            ? "分次设置 × " + (logic.repeat || 1)
+                            : seconds(n.end - n.start) + " × " + (logic.repeat || 1)
                           : "待添加"}
                       </small>
                     </div>
@@ -991,16 +1078,17 @@ export function FlowBoard({ api, close }) {
                         <span key={a.id} title={a.id + " · " + a.duration + " ms"}>
                           <button
                             className="flow-segment"
+                            aria-pressed={actionChoice?.node === n.id && actionChoice?.id === a.id}
+                            {...(!live && actionDrag(n, a, commitAction))}
                             onClick={() =>
-                              show(
+                              chooseAction(
                                 n,
-                                Math.max(
-                                  0,
-                                  targetStart(
-                                    a,
-                                    a.targets.findIndex((t) => n.ids.has(t)),
-                                  ) - n.start,
-                                ),
+                                a.id,
+                                Math.min(
+                                  ...a.targets.flatMap((id, i) =>
+                                    n.ids.has(id) ? [targetStart(a, i)] : [],
+                                  ),
+                                ) - n.start,
                               )
                             }
                           >
@@ -1096,9 +1184,38 @@ export function FlowBoard({ api, close }) {
             </div>
           </div>
         </div>
+        <BoardMinimap
+          {...{
+            scroll,
+            plane,
+            zoom,
+            w,
+            h,
+            visible,
+            positions,
+            links,
+            groups,
+            active,
+            select,
+            centerOn,
+          }}
+          nodeWidth={width}
+        />
       </div>
       {!live && active && !doc.flowSource && !debug && !preview && (
-        <BoardPreview api={api} node={active} request={request} close={close} preview={show} />
+        <BoardPreview
+          selected={actionChoice?.node === active.id ? actionChoice.id : active.actions[0]?.id}
+          selectAction={(id, owner = active.id) => {
+            select(owner);
+            setActionChoice({ node: owner, id });
+          }}
+          commitAction={commitAction}
+          api={api}
+          node={active}
+          request={request}
+          close={close}
+          preview={show}
+        />
       )}
       <footer role="status">
         {drag?.snap
@@ -1108,13 +1225,14 @@ export function FlowBoard({ api, close }) {
               ? "黄色为当前节点，绿色为已走过的路径 · 点击圆点切换断点"
               : wire
                 ? "拖到目标节点，或点击目标左侧端口 · Esc 取消"
-                : msg || "拖到空闲节点右侧自动拼接 · Alt 跳过磁吸 · 标题圆点设置断点")}
+                : msg || "滚轮缩放 · 空格 + 拖动平移 · Alt 跳过磁吸 · 标题圆点设置断点")}
       </footer>
       {debug && (
         <FlowDebugger api={api} nodes={nodes} close={() => setDebug(false)} finish={close} />
       )}
       {preview && (
         <EventPreview
+          doc={doc}
           scene={scene}
           clips={[...reachable]}
           stageBox={stageBox}

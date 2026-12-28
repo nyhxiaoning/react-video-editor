@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import {compilePortrait} from "./portrait-motion.mjs";
+import PortraitPanel from "./portrait-panel";
 import { PRESET_MODULES } from "../../../motion/modules.mjs";
 import { ModuleThumbnail, useModuleFilter } from "./module-library";
 import {
@@ -99,7 +101,7 @@ function PlacementRow({ item, name, onChange, onRemove }) {
   </div>;
 }
 
-export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
+export default function AIGenerateModal({ open, onClose, onApplyDoc, onPortrait }) {
   const [tab, setTab] = useState("generate");
   const [configs, setConfigs] = useState([]);
   const [providers, setProviders] = useState(["openai-compatible", "gemini"]);
@@ -406,7 +408,7 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
       className="ms-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="AI 智能生成复杂机械制造图"
+      aria-label="AI 创作工具"
       onClick={(e) => {
         if (e.target === e.currentTarget && !generating) onClose();
       }}
@@ -416,8 +418,8 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
           <div className="ms-modal-title">
             <RiSparkling2Line />
             <div>
-              <strong>AI 复杂机械制造图生成器</strong>
-              <small>统一 Provider Adapter 架构 · 自动生成 L0–L3 四级精密 CAD 图层与 Anime.js 轨道</small>
+              <strong>AI 创作工具</strong>
+              <small>机械制造图 · 真人漫画角色</small>
             </div>
           </div>
           <div className="ms-modal-tabs">
@@ -425,6 +427,7 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
               <RiSparkling2Line />
               AI 生成制造图
             </button>
+            <button data-active={tab === "portrait"} onClick={() => setTab("portrait")}>漫画大头小人</button>
             <button data-active={tab === "modules"} onClick={() => setTab("modules")}>
               模组拼装 ({modulesList.length})
             </button>
@@ -446,7 +449,16 @@ export default function AIGenerateModal({ open, onClose, onApplyDoc }) {
           </button>
         </header>
 
-        {tab === "generate" ? (
+        {tab === "portrait" ? (
+          <div className="ms-modal-body"><PortraitPanel action="加入制作台" apply={(bitmap,name,rig)=>{
+            onPortrait(rig ? compilePortrait(rig.layers,rig.previewLines,0,rig.acting) : {
+              canvas:{width:512,height:512},duration:2000,
+              layers:[{id:"大头小人",type:"rect",part:"trace",fill:"#fff",bitmap,x:0,y:0,width:512,height:512}],
+              animations:[{id:"轻跳",targets:["大头小人"],start:0,duration:2000,ease:"inOutSine",props:{y:{from:0,to:0,keyframes:[{at:45,value:-20}]}}}]
+            },name);
+            onClose();
+          }}/></div>
+        ) : tab === "generate" ? (
           <div className="ms-modal-body ms-paste-body">
             <div className="ms-ai-row">
               <label>

@@ -467,6 +467,20 @@ export default function Workspace({ runtimeSource }) {
         cancelled = true;
       };
     }
+    if(params.has("comic")){
+      const initial=project.current;
+      let stopped=false;
+      import("./comics/story.mjs").then(async ({comicDocument})=>{
+        const episode=JSON.parse(sessionStorage.getItem("motion-comic-"+params.get("comic")));
+        if(!episode)throw Error("请从漫画工作台重新打开篇章");
+        const documentData=await comicDocument(episode);
+        if(!stopped && project.current===initial){
+          loadDocument(documentData,episode.title);
+          setLibraryTab("blocks");
+        }
+      }).catch(err=>{if(!stopped)setError(err.message)});
+      return ()=>{stopped=true};
+    }
     if (params.has("realistic")) {
       try {
         const realistic = JSON.parse(sessionStorage.getItem("motion-realistic"));
@@ -630,6 +644,7 @@ export default function Workspace({ runtimeSource }) {
             ref={upload}
             onChange={importFile}
           />
+          <button onClick={()=>window.open("/motion/comics","_blank","noopener")}>漫画工作台</button>
           {doc.flowSource && <button className="ms-ai-btn" onClick={restoreFlow}>恢复原编排</button>}
           <button onClick={() => setImageImport({})}>
             <RiImageLine />
@@ -637,7 +652,7 @@ export default function Workspace({ runtimeSource }) {
           </button>
           <button className="ms-ai-btn" onClick={() => setAiOpen(true)}>
             <RiSparkling2Line />
-            AI 生成制造图
+            AI 创作
           </button>
           <button onClick={() => setTemplateOpen(true)}>
             <RiLayoutGridLine />
@@ -741,7 +756,7 @@ export default function Workspace({ runtimeSource }) {
               <div className="ms-libraryfoot">
                 <button className="ms-library-tpl" onClick={() => setAiOpen(true)}>
                   <RiSparkling2Line />
-                  AI 生成机械制造图
+                  AI 制造图与漫画角色
                 </button>
                 <button className="ms-library-tpl" onClick={() => setTemplateOpen(true)}>
                   <RiLayoutGridLine />
@@ -1062,6 +1077,7 @@ export default function Workspace({ runtimeSource }) {
       )}
       <AIGenerateModal
         open={aiOpen}
+        onPortrait={appendAnimal}
         onClose={() => setAiOpen(false)}
         onApplyDoc={(nextDoc, nextName) => loadDocument(nextDoc, nextName)}
       />

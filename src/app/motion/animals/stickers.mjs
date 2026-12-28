@@ -1,3 +1,5 @@
+import { drawHead } from "../head-image.mjs";
+import { breedOf, furOf } from "./breeds.mjs";
 // Each character shares a 512px registration frame and a neck joint.
 export const animals = [
   ["cat", "虎斑猫", "#dea575"],
@@ -36,7 +38,24 @@ const ink = "#382933",
   white = "#fff8ea",
   pink = "#fd8392";
 export function paint(ctx, part, a, m, photo, opts = {}) {
-  const [id, , fur] = a;
+  const [id, , baseFur] = a;
+  const species = id === "cat" ? 0 : id === "dog" ? 1 : -1;
+  const breed = breedOf(species, opts.breed),
+    fur = furOf(species, breed, opts.fur) ?? baseFur;
+  const deep = breed
+    ? "#" +
+      fur
+        .slice(1)
+        .match(/../g)
+        .map((n) =>
+          Math.round(parseInt(n, 16) * 0.59)
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("")
+    : ink;
+  const dark =
+    breed && [1, 3, 5].reduce((sum, i) => sum + parseInt(fur.slice(i, i + 2), 16), 0) < 280;
   const one = (...ids) => ids.includes(id);
   const photoMode = opts.photoMode || "fill";
   const photoZoom = opts.photoZoom ?? 1;
@@ -86,7 +105,13 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
     ctx.restore();
   }
   ctx.lineJoin = ctx.lineCap = "round";
-  const accent = one("panda", "penguin") ? "#404050" : one("cat") ? "#905837" : fur;
+  const accent = one("panda", "penguin")
+    ? "#404050"
+    : one("cat")
+      ? opts.fur
+        ? deep
+        : "#905837"
+      : fur;
   if (part === "body") {
     if (photo && photoMode === "replace" && !photoBody) {
       e(256, 412, 118, 13, "#57321c18");
@@ -103,14 +128,22 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
   }
   if (part === "face") {
     const outline =
-      "M256 127C368 127 422 192 424 274C436 361 345 382 256 382C167 382 76 361 88 274C90 192 144 127 256 127Z";
+      breed === "贵宾犬"
+        ? "M118 194Q88 125 165 127Q190 66 246 103Q300 65 340 119Q420 102 404 191Q459 235 417 281Q428 355 346 350Q300 401 256 378Q193 402 161 356Q78 357 96 282Q51 230 118 194Z"
+        : breed === "英国短毛猫" || breed === "苏格兰折耳猫"
+          ? "M256 113C376 113 444 201 435 278C431 366 347 390 256 390C165 390 81 366 77 278C68 201 136 113 256 113Z"
+          : breed === "暹罗猫"
+            ? "M256 129C378 129 433 207 409 288Q369 378 256 389Q143 378 103 288C79 207 134 129 256 129Z"
+            : "M256 127C368 127 422 192 424 274C436 361 345 382 256 382C167 382 76 361 88 274C90 192 144 127 256 127Z";
     if (photo && photoMode === "replace") {
+      if (opts.headSwap) return drawHead(ctx, photo, opts.headSwap, 256, 234, 288, fur);
       const cx = 256;
       const cy = photoBody ? 246 : 234;
       const r = photoBody ? 144 : 158;
       if (photoShape === "original") {
         const scale = (2 * r * photoZoom) / Math.max(photo.width, photo.height);
-        const w = photo.width * scale, h = photo.height * scale;
+        const w = photo.width * scale,
+          h = photo.height * scale;
         ctx.drawImage(photo, cx - w / 2 + photoX, cy - h / 2 + photoY, w, h);
         return;
       }
@@ -135,8 +168,27 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
     }
 
     both(() => {
-      if (one("cat", "dog", "fox")) {
-        p("M94 214 Q79 135 97 91 Q109 66 209 149L155 213Z", fur);
+      if (breed === "金毛" || breed === "贵宾犬") {
+        p("M178 153Q84 112 54 221Q19 336 101 344Q152 340 178 153Z", deep);
+        if (breed === "贵宾犬")
+          for (const [x, y] of [
+            [76, 202],
+            [59, 249],
+            [64, 297],
+            [92, 322],
+          ])
+            e(x, y, 31, 34, deep, 4);
+        else p("M110 176Q58 236 78 303", null, 6, fur);
+      } else if (breed === "柯基") {
+        p("M106 231Q46 125 84 59Q122 30 209 159Z", fur);
+        p("M117 181Q82 115 103 85L175 161Z", "#f5ac9b", 0);
+      } else if (breed === "苏格兰折耳猫") {
+        e(139, 177, 60, 49, fur, 7);
+      } else if (one("cat", "dog", "fox")) {
+        p(
+          "M94 214 Q79 135 97 91 Q109 66 209 149L155 213Z",
+          breed === "暹罗猫" || breed === "布偶猫" ? deep : fur,
+        );
         p("M116 174L112 113Q132 118 171 158Z", one("fox") ? ink : "#f48f89", 0);
       } else if (one("rabbit")) {
         e(176, 143, 39, 86, fur, 7, -0.23);
@@ -161,7 +213,19 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
       p(outline, null, 8);
       return;
     }
-    if (one("cat")) {
+    if (breed === "暹罗猫") {
+      p(
+        "M114 224Q135 174 199 207Q256 236 313 207Q377 174 398 224Q393 316 256 362Q119 316 114 224Z",
+        deep,
+        0,
+      );
+    }
+    if (breed === "布偶猫" || breed === "哈士奇") {
+      both(() => p("M76 174Q129 96 254 130Q231 208 205 262L122 304Z", deep, 0));
+      p("M256 171Q303 276 435 291L424 395H78L77 291Q209 276 256 171Z", white, 0);
+    }
+    if (breed === "柯基") p("M223 120Q270 212 190 306H322Q250 212 289 120Z", white, 0);
+    if (breed === "狸花猫") {
       both(() => {
         p(
           "M170 127L201 117L212 184Q183 162 170 127M73 245L137 256L81 278M74 287L137 293L86 317",
@@ -180,12 +244,17 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
           white,
           0,
         );
-        if (one("dog")) e(167, 211, 20, 10, white, 0, -0.26);
+        if (breed === "柴犬" || breed === "柯基") e(167, 211, 20, 10, white, 0, -0.26);
       });
     if (one("panda")) both(() => e(174, 260, 44, 54, accent, 0, 0.56));
     if (one("cat", "bear", "koala", "dog", "hamster")) e(256, 311, 68, 51, white);
     ctx.restore();
     p(outline, null, 8);
+    if (breed === "苏格兰折耳猫")
+      both(() => {
+        p("M195 135Q112 88 78 164Q99 211 138 206Z", fur);
+        p("M112 162L137 186L161 151", "#efa3a1", 0);
+      });
     both(() => {
       e(139, 305, 27, 13, "#fc8984");
       p("M129 309l4 -8M143 309l4 -8", null, 3, "#ffe1c6");
@@ -209,7 +278,7 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
   }
   if (part === "eyes" || part === "rest") {
     if (photo && photoMode !== "fill") return;
-    const color = one("panda") ? white : ink;
+    const color = one("panda") || dark ? white : ink;
     for (const side of [0, 1]) {
       ctx.save();
       if (side) {
@@ -222,6 +291,9 @@ export function paint(ctx, part, a, m, photo, opts = {}) {
         p("M174 286C101 244 154 211 174 240C194 211 247 244 174 286", "#f35670", 4, color);
       else {
         const r = m === 6 ? 30 : m === 4 ? 26 : 20;
+        if (["暹罗猫", "布偶猫", "哈士奇"].includes(breed))
+          e(174, 260, r + 6, r + 10, "#82d9ff", 3);
+        if (dark) e(174, 260, r + 3, r + 7, white);
         e(174, 260, r, r + 4, ink, one("panda") ? 4 : 0);
         if (one("panda")) e(174, 260, r, r + 4, white);
         e(168, 250, 8, 8, one("panda") ? ink : "white");

@@ -24,17 +24,49 @@
 }
 .board-preview {
   display: grid;
-  grid-template-columns: 192px minmax(0, 1fr) 176px;
+  position: relative;
+  --preview-height: 208px;
+  --settings-width: 176px;
+  --picture-width: calc((var(--preview-height) - 30px) * 16 / 9);
+  grid-template-columns:
+    min(var(--picture-width), calc(100% - var(--settings-width) - 315px))
+    minmax(0, 1fr) var(--settings-width);
+  grid-template-rows: minmax(0, 1fr);
   align-items: center;
   gap: 16px;
-  padding: 12px 16px;
+  padding: 16px 16px 12px;
   border-block: 1px solid #384043;
   background: #23282a;
   font-size: 12px;
 }
+.board-preview[data-large="false"] {
+  flex: 0 0 var(--preview-height);
+  box-sizing: border-box;
+}
+.bp-divider {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+.bp-divider::before {
+  content: "";
+  width: 64px;
+  height: 4px;
+  border-radius: 4px;
+  background: #758285;
+}
+.bp-divider:is(:hover, :active, :focus-visible)::before {
+  background: var(--accent);
+}
 .bp-picture {
+  align-self: stretch;
   position: relative;
-  aspect-ratio: 16/9;
   background: #131718;
   overflow: hidden;
   border-radius: 9px;
@@ -141,43 +173,6 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
-.bp-rail {
-  height: 16px;
-  position: relative;
-  background: #161b1d;
-  overflow: hidden;
-  border-radius: 4px;
-}
-.bp-rail button {
-  position: absolute;
-  inset-block: 0;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-}
-.bp-rail i {
-  position: absolute;
-  inset-block: 0;
-  border-right: 2px solid #23282a;
-  background: #56968c;
-}
-.bp-rail i:nth-child(even) {
-  background: #8971ad;
-}
-.bp-rail i[data-active="true"] {
-  background: #c3ea94;
-}
-.bp-rail button:hover i {
-  filter: brightness(1.25);
-}
-.bp-rail em {
-  position: absolute;
-  inset-block: 0;
-  background: white;
-  width: 2px;
-  pointer-events: none;
-}
 .bp-fit {
   border-left: 1px solid #414a4b;
   padding-left: 14px;
@@ -224,16 +219,41 @@
 }
 .board-preview[data-large="true"] .bp-picture {
   grid-column: 1/-1;
-  aspect-ratio: auto;
 }
 .board-preview[data-large="true"] .bp-body {
   align-content: center;
 }
+.bp-controls {
+  flex-wrap: wrap;
+}
+@media (min-width: 771px) {
+  .board-preview[data-large="false"][data-tall="true"] {
+    grid-template-columns: min(var(--picture-width), calc(100% - 310px)) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    row-gap: 4px;
+  }
+  .board-preview[data-large="false"][data-tall="true"] .bp-picture {
+    grid-row: 1/-1;
+  }
+  .board-preview[data-large="false"][data-tall="true"] .bp-body {
+    grid-row: 2;
+  }
+  .board-preview[data-large="false"][data-tall="true"] .bp-fit {
+    grid-row: 3;
+    border: 0;
+    border-top: 1px solid #414a4b;
+    padding: 10px 0 0;
+    grid-template-columns: 1fr auto;
+  }
+  .board-preview[data-large="false"][data-tall="true"] .bp-fit .bp-row {
+    grid-column: 1/-1;
+  }
+}
 @media (max-width: 960px) {
   .board-preview {
-    grid-template-columns: 152px minmax(0, 1fr) 152px;
+    --settings-width: 152px;
     gap: 10px;
-    padding: 9px;
+    padding: 16px 9px 9px;
   }
   .bp-fit {
     padding-left: 9px;
@@ -249,11 +269,14 @@
 @media (max-width: 770px) {
   .board-preview,
   .board-preview[data-large="true"] {
-    grid-template-columns: 134px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     padding: 8px;
     gap: 8px;
   }
-  .board-preview[data-large="true"] {
+  .board-preview[data-large="false"] {
+    padding-top: 16px;
+  }
+  .board-preview[data-large] {
     grid-template-rows: minmax(0, 1fr) auto auto;
   }
   .board-preview[data-large="true"] .bp-body {
@@ -277,9 +300,6 @@
   .bp-fit small {
     display: none;
   }
-  .bp-controls {
-    flex-wrap: wrap;
-  }
   .bp-controls code {
     font-size: 10px;
   }
@@ -290,18 +310,10 @@
 }
 @media (max-width: 560px) {
   .board-preview {
-    grid-template-columns: 102px minmax(0, 1fr);
     gap: 6px;
-  }
-  .bp-picture {
-    align-self: stretch;
-    aspect-ratio: auto;
   }
   .bp-body {
     gap: 5px;
-  }
-  .bp-controls code {
-    min-width: calc(100% - 68px);
   }
   .bp-controls .bp-play {
     height: 24px;
@@ -309,8 +321,5 @@
   }
   .bp-stats span:nth-child(3) {
     display: none;
-  }
-  .bp-rail {
-    height: 10px;
   }
 }

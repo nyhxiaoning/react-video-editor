@@ -73,3 +73,27 @@ test("resize and sort include group stagger and leave unrelated targets alone", 
   assert.equal(d.animations[2].start, 720);
   normalize(d);
 });
+
+test("only later blocks defer new properties, including on static members of the group", () => {
+  const d = scene();
+  d.layers[0].group = d.layers[1].group = "animal";
+  attach(d, ["A"], get("摇摆"), "after", 0);
+  attach(d, ["A", "B"], get("上浮入场"), "after", 0);
+  attach(d, ["A", "B"], get("弹出"), "after", 0);
+  attach(d, ["C"], get("上浮入场"), "cursor", 1600);
+  const [a, b, c] = normalize(d).layers;
+  for (const layer of [a, b]) {
+    assert.equal(layer.tracks.opacity[0].initial, 1);
+    assert.equal(layer.tracks.y[0].initial, 0);
+    assert.equal(layer.tracks.scale[0].initial, 1);
+    assert.deepEqual(
+      layer.tracks.opacity.map((s) => s.start),
+      [900, 1550],
+    );
+  }
+  assert.equal(c.tracks.opacity[0].initial, undefined);
+  assert.equal(c.tracks.opacity[0].from, 0);
+  assert.equal(c.tracks.y[0].from, 76);
+  d.animations.shift();
+  assert.equal(normalize(d).layers[0].tracks.opacity[0].initial, undefined);
+});

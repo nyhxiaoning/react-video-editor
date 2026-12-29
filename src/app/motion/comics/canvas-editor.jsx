@@ -1,4 +1,15 @@
-import { tailPoint, align, stack, groupKey, matchingActor } from "./composition.mjs";
+import {
+  visibleLine,
+  dialogueKey,
+  objectLine,
+  objectKind,
+  multi,
+  tailPoint,
+  align,
+  stack,
+  groupKey,
+  matchingActor,
+} from "./composition.mjs";
 import {
   RiEyeLine,
   RiEyeOffLine,
@@ -12,8 +23,8 @@ import { useRef, useState, useLayoutEffect, useEffect } from "react";
 
 export function layoutSlot(p, key, index) {
   if (key === "caption") return [p, "captionLayout"];
-  if (key === "bubble" || key === "text")
-    return [p.lines[index], key === "text" ? "textLayout" : "layout"];
+  if (groupKey(key) === "bubble")
+    return [p.lines[objectLine(key, index)], objectKind(key) === "text" ? "textLayout" : "layout"];
   if (key.startsWith("prop")) return [p.props[+key.slice(4)], "layout"];
   if (key.startsWith("label")) return [p.labels[+key.slice(5)], "layout"];
   return [p.cast[+key.slice(5)], "layout"];
@@ -24,10 +35,13 @@ export function layoutNames(page, current) {
   page.cast.forEach((c, i) => {
     if (c.enabled) names["actor" + i] = i > 1 ? "角色 " + (i + 1) : i ? "右侧角色" : "左侧角色";
   });
-  if (page.lines[current]?.text.trim()) {
-    names.bubble = "整组气泡";
-    names.text = "对白文字";
-  }
+  page.lines.forEach((l, i) => {
+    if (!visibleLine(page, i, current) || !l.text.trim()) return;
+    names[dialogueKey(page, "bubble", i)] = multi(page)
+      ? "气泡 " + (i + 1) + " · " + l.text.slice(0, 8)
+      : "整组气泡";
+    names[dialogueKey(page, "text", i)] = multi(page) ? "对白文字 " + (i + 1) : "对白文字";
+  });
   page.props?.forEach((item, i) => (names["prop" + i] = item.name + " · " + (i + 1)));
   page.labels?.forEach((l, i) => (names["label" + i] = "文字 " + (i + 1)));
   return names;
@@ -39,9 +53,12 @@ export function Layout({ model, time, page, current, selected, choose, edit, pau
   const [drag, update] = useState(null);
   const order = stack(page);
   const locked = (k) => page.locked?.includes(groupKey(k));
-  const boxes = (model?.boxes.filter((b) => b.line === undefined || b.line === current) ?? []).sort(
-    (a, b) => order.indexOf(groupKey(a.key)) - order.indexOf(groupKey(b.key)),
-  );
+  const boxes = (
+    model?.boxes
+      .filter((b) => b.line === undefined || visibleLine(page, b.line, current))
+      .map((b) => (b.line === undefined ? b : { ...b, key: dialogueKey(page, b.key, b.line) })) ??
+    []
+  ).sort((a, b) => order.indexOf(groupKey(a.key)) - order.indexOf(groupKey(b.key)));
   const names = layoutNames(page, current);
   const active = drag?.next ?? boxes.find((b) => b.key === selected);
   const tip = drag?.tip ?? active?.tail?.tip;
@@ -72,7 +89,13 @@ export function Layout({ model, time, page, current, selected, choose, edit, pau
     const hits = boxes.filter(
       (b) => !locked(b.key) && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h,
     );
-    const box = handle ? active : (hits.find((b) => b.key === selected) ?? hits.at(-1));
+    const top = hits.at(-1);
+    const hit =
+      multi(page) && top?.line != null && objectKind(top.key) === "text" && selected !== top.key
+        ? (hits.find((b) => b.key === dialogueKey(page, "bubble", top.line)) ?? top)
+        : top;
+    const box = handle ? active : (hits.find((b) => b.key === selected) ?? hit);
+    e.currentTarget.focus({ preventScroll: true });
     pause();
     choose(box?.key || "");
     if (!box || locked(box.key)) return;
@@ -111,7 +134,15 @@ export function Layout({ model, time, page, current, selected, choose, edit, pau
       if (snap && !e.altKey)
         guides = align(
           next,
-          boxes.filter((o) => o.key !== b.key && !(b.key === "bubble" && o.key === "text")),
+          boxes.filter(
+            (o) =>
+              o.key !== b.key &&
+              !(
+                objectKind(b.key) === "bubble" &&
+                o.line === b.line &&
+                objectKind(o.key) === "text"
+              ),
+          ),
           (6 * 1120) / rect.width,
         );
     }
@@ -124,7 +155,7 @@ export function Layout({ model, time, page, current, selected, choose, edit, pau
     const d = gesture.current;
     if (d?.id !== e.pointerId) return;
     const { box, next } = d;
-    if (d.tip) edit((p) => (p.lines[current].tail = d.tip));
+    if (d.tip) edit((p) => (p.lines[box.line].tail = d.tip));
     if (
       next &&
       Math.abs(next.x - box.x) + Math.abs(next.y - box.y) + Math.abs(next.w - box.w) > 0.5
@@ -143,6 +174,11 @@ export function Layout({ model, time, page, current, selected, choose, edit, pau
   }
   return (
     <div
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (gesture.current && (e.ctrlKey || e.metaKey || ["Backspace", "Delete"].includes(e.key)))
+          e.preventDefault();
+      }}
       className="comic-stage"
       onPointerDown={start}
       onPointerMove={move}
@@ -206,7 +242,12 @@ export function PositionControls({ page, current, names, selected, choose, edit 
   return (
     <div className="position-controls">
       <h3>对象布局</h3>
-      <select aria-label="布局对象" value={k} onChange={(e) => choose(e.target.value)}>
+      <select
+        data-object-picker=""
+        aria-label="布局对象"
+        value={k}
+        onChange={(e) => choose(e.target.value)}
+      >
         {Object.entries(names).map(([id, name]) => (
           <option key={id} value={id}>
             {name}
@@ -237,8 +278,11 @@ export function PositionControls({ page, current, names, selected, choose, edit 
         <button className="wide" onClick={() => edit((p) => writeLayout(p, k, current, null))}>
           恢复默认布局
         </button>
-        {groupKey(k) === "bubble" && page.lines[current].style !== "旁白" && (
-          <button className="wide" onClick={() => edit((p) => delete p.lines[current].tail)}>
+        {groupKey(k) === "bubble" && page.lines[objectLine(k, current)].style !== "旁白" && (
+          <button
+            className="wide"
+            onClick={() => edit((p) => delete p.lines[objectLine(k, current)].tail)}
+          >
             重置气泡尾部
           </button>
         )}
@@ -269,7 +313,7 @@ export function PositionControls({ page, current, names, selected, choose, edit 
 
 export function writeLayout(p, key, index, next) {
   const [owner, field] = layoutSlot(p, key, index);
-  if (key === "bubble" && owner.textLayout) {
+  if (objectKind(key) === "bubble" && owner.textLayout) {
     const ratio = (next?.scale ?? 1) / (owner.layout?.scale ?? 1);
     owner.textLayout.x *= ratio;
     owner.textLayout.y *= ratio;
@@ -279,8 +323,9 @@ export function writeLayout(p, key, index, next) {
 }
 
 export function Layers({ page, names, selected, choose, edit, nameOf }) {
+  const bubbleKeys = Object.keys(names).filter((k) => objectKind(k) === "bubble");
   const keys = stack(page)
-    .filter((k) => names[k])
+    .filter((k) => (k === "bubble" ? bubbleKeys.length : names[k]))
     .reverse();
   function toggle(k, field) {
     edit((p) => {
@@ -310,7 +355,9 @@ export function Layers({ page, names, selected, choose, edit, nameOf }) {
           ? nameOf(page.cast[n], n)
           : k.startsWith("label")
             ? page.labels[n].text || names[k]
-            : names[k];
+            : k === "bubble" && multi(page)
+              ? "对白气泡 · " + bubbleKeys.length
+              : names[k];
         const hidden = page.hidden?.includes(k),
           locked = page.locked?.includes(k);
         return (
@@ -321,7 +368,11 @@ export function Layers({ page, names, selected, choose, edit, nameOf }) {
             <button title={locked ? "解锁" : "锁定位置"} onClick={() => toggle(k, "locked")}>
               {locked ? <RiLockLine /> : <RiLockUnlockLine />}
             </button>
-            <button title={title} className="layer-name" onClick={() => choose(k)}>
+            <button
+              title={title}
+              className="layer-name"
+              onClick={() => choose(k === "bubble" ? bubbleKeys.at(-1) : k)}
+            >
               <span>{title}</span>
             </button>
             <button title="上移一层" disabled={!i} onClick={() => move(k, i - 1)}>
@@ -337,7 +388,7 @@ export function Layers({ page, names, selected, choose, edit, nameOf }) {
           </div>
         );
       })}
-      <p>气泡和对白一起排序。锁定位置可防止误拖，隐藏的图层不会导出。</p>
+      <p>选中对象后按 Delete 或退格键删除。锁定或隐藏的图层不会被快捷键删除。</p>
     </div>
   );
 }

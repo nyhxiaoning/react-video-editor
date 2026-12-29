@@ -1,3 +1,4 @@
+import { spots, bubbleMetrics, labelMetrics, dialogueWindow, multi } from "./composition.mjs";
 import { styleOf, panelColors, styleArt } from "./comic-styles.mjs";
 import { dress, human } from "./roles.mjs";
 import { presets } from "./skeleton.mjs";
@@ -203,13 +204,6 @@ export function paintPanel(g, p) {
     g.strokeRect(13, 13, 1094, 694);
   }
 }
-function spots(p) {
-  return [
-    p.cast[1].enabled ? 305 : 560,
-    p.cast[0].enabled ? 815 : 560,
-    ...p.cast.slice(2).map(() => 560),
-  ];
-}
 export function paintBubble(g, w, h, tip, style, comicStyle) {
   const theme = styleOf(comicStyle);
   const dx = tip.x - w / 2,
@@ -328,16 +322,6 @@ async function character(c, ms, lines, index) {
     });
   }
   return result;
-}
-function wrap(text, max) {
-  return text.split("\n").flatMap((line) => {
-    const chars = Array.from(line),
-      lines = [];
-    do {
-      lines.push(chars.splice(0, max).join(""));
-    } while (chars.length);
-    return lines;
-  });
 }
 export async function comicDocument(episode, boxes = []) {
   const doc = { canvas: { ...size }, layers: [], animations: [], duration: 0 };
@@ -471,19 +455,7 @@ export async function comicDocument(episode, boxes = []) {
       if (l.text.trim() && !p.hidden?.includes("bubble")) {
         const name = "对白" + (j + 1),
           group = tag + name;
-        let font = p.font,
-          lines;
-        do {
-          lines = wrap(l.text, Math.floor(764 / font));
-          if (lines.length * font * 1.13 <= 128) break;
-          font -= 1;
-        } while (font > 14);
-        const w = Math.max(265, Math.max(...lines.map((v) => Array.from(v).length)) * font + 76),
-          h = Math.max(94, Math.round(lines.length * font * 1.13) + 38);
-        const speaker = l.style === "旁白" ? 560 : (spots(p)[l.speaker] ?? 560);
-        const x = Math.min(1060 - w, Math.max(50, speaker - w / 2)),
-          y = 252 - h;
-        const tip = tailPoint(l.tail ?? { x: speaker - x + 10, y: h + 45 }, w, h);
+        const { font, lines, x, y, w, h, tip } = bubbleMetrics(p, l);
         const left = Math.min(0, Math.floor(tip.x) - 20),
           top = Math.min(0, Math.floor(tip.y) - 20);
         const bw = Math.max(w + 14, Math.ceil(tip.x) + 20) - left,
@@ -508,12 +480,12 @@ export async function comicDocument(episode, boxes = []) {
             y + 4 + (h - lines.length * font * 1.13) / 2 + k * font * 1.13,
             w,
             font,
-            p.ink,
+            l.ink ?? p.ink,
             group,
           ),
         );
         const parts = doc.layers.slice(-lines.length - 1);
-        const box = place("bubble", l.layout, parts, x, y, w + 14, h + 60, j);
+        const box = place("bubble", l.layout, parts, x, y, w + 14, h + (multi(p) ? 14 : 60), j);
         if (l.style !== "旁白")
           box.tail = { tip, w, h, comicStyle: p.comicStyle, style: l.style, id: parts[0].id };
         const tw = Math.max(...lines.map((v) => Array.from(v).length)) * font;
@@ -528,7 +500,12 @@ export async function comicDocument(episode, boxes = []) {
           th * box.scale,
           j,
         );
-        gate(group, at, j === p.lines.length - 1 ? 0 : at + l.ms);
+        const visibility = dialogueWindow(p, j, start, at);
+        gate(
+          group,
+          visibility.start,
+          visibility.end || (i < episode.panels.length - 1 ? start + ms : 0),
+        );
       }
       at += l.ms;
     }
@@ -536,8 +513,7 @@ export async function comicDocument(episode, boxes = []) {
       if (p.hidden?.includes("label" + k)) continue;
       const name = "自由文字" + (k + 1),
         group = tag + name;
-      const font = Math.min(58, Math.floor(1040 / Math.max(1, Array.from(f.text).length)));
-      const w = Math.max(64, Array.from(f.text).length * font);
+      const { font, w } = labelMetrics(f);
       text(name, f.text, 560 - w / 2, 320, w + 8, font, f.color, group);
       place("label" + k, f.layout, doc.layers.slice(-1), 560 - w / 2, 320, w, font * 1.12);
       gate(group, start);

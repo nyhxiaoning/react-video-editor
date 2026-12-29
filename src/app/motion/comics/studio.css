@@ -817,3 +817,37 @@
 .comic .comic-swatches button {flex-direction:column;gap:5px; padding:3px 3px 6px;font-size:12px;}
 .comic-swatches canvas {display:block;width:100%;height:auto;border-radius:4px;}
 .comic .comic-style-picker p {margin:9px 0;line-height:1.6;}
+.comic-clipboard {
+  display:flex;
+  gap:4px;
+  padding-left:8px;
+  border-left:1px solid var(--edge);
+}
+.comic .comic-clipboard button {padding:7px}
+.comic-notice {
+  position:fixed;
+  z-index:9;
+  top:64px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#263b35;
+  color:#c3f4e4;
+  border:1px solid #467365;
+  padding:8px 14px;
+  border-radius:8px;
+  pointer-events:none;
+}
+@media(min-width:851px) and (max-width:1180px){
+  .comic .save {display:none}
+  .comic header {padding-inline:8px;gap:4px;}
+  .comic header button {padding-inline:4px;font-size:12px;}
+}
+.comic-dialogue-modes {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:4px;
+}
+.comic .comic-dialogue-modes button {
+  font-size:12px;
+  padding:8px 2px;
+}

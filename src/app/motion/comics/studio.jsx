@@ -6,7 +6,9 @@ import { breeds, validFur } from "../animals/breeds.mjs";
 import { petName } from "./roles.mjs";
 import { validObject } from "./objects.mjs";
 import { validRig } from "./skeleton.mjs";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useEffectEvent } from "react";
+import { copyObject, pasteObject, shortcut } from "./clipboard.mjs";
+import { deletionFor } from "./delete-selection.mjs";
 import {
   RiArrowLeftLine,
   RiArrowRightLine,
@@ -18,6 +20,8 @@ import {
   RiArrowGoForwardLine,
   RiDeleteBin6Line,
   RiFileCopyLine,
+  RiScissorsLine,
+  RiClipboardLine,
 } from "@remixicon/react";
 import { animals, moods } from "../animals/stickers.mjs";
 import {
@@ -31,10 +35,28 @@ import {
   comicDocument,
 } from "./story.mjs";
 
-import { stack, groupKey, poses, removeItem, nextSpeaker, matchingActor } from "./composition.mjs";
+import {
+  dialogueModes,
+  dialogueKey,
+  objectLine,
+  multi,
+  stack,
+  groupKey,
+  poses,
+  removeItem,
+  nextSpeaker,
+  matchingActor,
+} from "./composition.mjs";
 import { PortraitActions } from "../portrait-actions";
 import { feeling, feelings } from "../portrait-motion.mjs";
-import { moveLine, blankPanel, fourPanels as fresh, printTime, sheetImage } from "./sheets.mjs";
+import {
+  stripTimes,
+  moveLine,
+  blankPanel,
+  fourPanels as fresh,
+  printTime,
+  sheetImage,
+} from "./sheets.mjs";
 import { SeriesMemory } from "./series-memory";
 import { ComicWriter } from "./ai-comic";
 import { places } from "./screenplay.mjs";
@@ -108,6 +130,16 @@ export default function Comics() {
     [error, fail] = useState(""),
     [tab, show] = useState("台词"),
     [template, choose] = useState(3);
+  const [clipboard, setClipboard] = useState(null);
+  const [notice, setNotice] = useState(null);
+  function notify(text) {
+    setNotice({ text });
+  }
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 2000);
+    return () => clearTimeout(timer);
+  }, [notice]);
   const [writer, openWriter] = useState(null);
   const [grid, view] = useState(true);
   const [snap, setSnap] = useState(true);
@@ -166,7 +198,14 @@ export default function Comics() {
     edit((p) => {
       p.lines = replace ? additions : [...p.lines, ...additions];
     });
-    seek(replace ? 0 : duration(page));
+    select("");
+    seek(
+      page.dialogueMode === "accumulate"
+        ? (replace ? 0 : duration(page)) + additions.slice(0, -1).reduce((n, l) => n + l.ms, 0)
+        : replace
+          ? 0
+          : duration(page),
+    );
     write("");
     dialogue.current.close();
   }
@@ -204,7 +243,7 @@ export default function Comics() {
       book = d.books[d.book],
       e = book.episodes[d.episode];
     fn(e.panels[d.index], e, book, d);
-    undo.current = [...undo.current.slice(-79), state];
+    undo.current = [...undo.current.slice(-79), { state, time: local, selected }];
     redo.current = [];
     fail("");
     set(d);
@@ -212,9 +251,13 @@ export default function Comics() {
   function travel(from, to) {
     if (!from.current.length) return;
     play(false);
-    seek(0);
-    to.current.push(state);
-    set(from.current.pop());
+    to.current.push({ state, time: local, selected });
+    const previous = from.current.pop();
+    seek(previous.time);
+    select(previous.selected);
+    fail("");
+    setNotice(null);
+    set(previous.state);
   }
   function navigate(values) {
     select("");
@@ -227,7 +270,10 @@ export default function Comics() {
       0,
       starts.findLastIndex((n) => n <= t),
     );
-    if (i !== index) set((s) => ({ ...s, index: i }));
+    if (i !== index) {
+      select("");
+      set((s) => ({ ...s, index: i }));
+    }
     seek(t - starts[i]);
   }
   useEffect(() => {
@@ -284,7 +330,11 @@ export default function Comics() {
   function acceptStory(story, sequel, line) {
     if (writer === "single") {
       edit((p, e) => {
-        e.panels[index] = { ...story.panels[0], comicStyle: p.comicStyle };
+        e.panels[index] = {
+          ...story.panels[0],
+          comicStyle: p.comicStyle,
+          dialogueMode: p.dialogueMode,
+        };
       });
       openWriter(null);
       select("");
@@ -292,7 +342,11 @@ export default function Comics() {
       return;
     }
     edit((p, e, b, d) => {
-      if (sequel) for (const next of story.panels) next.comicStyle = e.panels.at(-1).comicStyle;
+      if (sequel)
+        for (const next of story.panels) {
+          next.comicStyle = e.panels.at(-1).comicStyle;
+          next.dialogueMode = e.panels.at(-1).dialogueMode;
+        }
       d.episode = sequel ? d.episode + 1 : b.episodes.length;
       b.episodes.splice(d.episode, 0, story);
       d.index = 0;
@@ -347,7 +401,7 @@ export default function Comics() {
           await sheetImage(series, episode, frames),
         );
       } else if (type === "strip") {
-        const count = pages.reduce((n, p) => n + p.lines.length, 0);
+        const count = pages.reduce((n, p) => n + stripTimes(p).length, 0);
         const w = Math.min(1120, Math.floor(((15000 / count) * 1120) / 720));
         if (w < 240) throw Error("篇章过长，请分篇导出");
         const c = document.createElement("canvas"),
@@ -362,12 +416,10 @@ export default function Comics() {
         let y = 16;
         for (const p of pages) {
           const f = await frames({ panels: [p] });
-          let t = 0;
-          for (const l of p.lines) {
-            f.draw(one, t + l.ms * 0.45);
+          for (const t of stripTimes(p)) {
+            f.draw(one, t);
             ctx.drawImage(one, 16, y);
             y += one.height + 16;
-            t += l.ms;
           }
         }
         const blob = await new Promise((r) => c.toBlob(r));
@@ -403,6 +455,7 @@ export default function Comics() {
             p.font > 64 ||
             typeof p.caption !== "string" ||
             !palettes[p.bg] ||
+            (p.dialogueMode != null && !Object.hasOwn(dialogueModes, p.dialogueMode)) ||
             (p.comicStyle != null && !comicStyles.some((t) => t.id === p.comicStyle)) ||
             !p.cast.some((c) => c.enabled) ||
             (p.props != null && (!Array.isArray(p.props) || !p.props.every(validObject))) ||
@@ -426,6 +479,8 @@ export default function Comics() {
               (l) =>
                 typeof l.text !== "string" ||
                 l.text.length > 100 ||
+                (l.font != null && (!Number.isFinite(l.font) || l.font < 26 || l.font > 64)) ||
+                (l.ink != null && !/^#[0-9a-f]{6}$/i.test(l.ink)) ||
                 !Number.isInteger(l.speaker) ||
                 !p.cast[l.speaker]?.enabled ||
                 (l.tail &&
@@ -453,16 +508,115 @@ export default function Comics() {
         d.book = d.books.push(data) - 1;
         d.episode = d.index = 0;
       });
+      select("");
       seek(0);
     } catch {
       fail("无法读取，请导入漫画工作台导出的系列备份 JSON");
     }
   }
   function focusLine(i) {
+    if (groupKey(selected) === "bubble" && i !== objectLine(selected, current)) select("");
     play(false);
     seek(page.lines.slice(0, i).reduce((s, l) => s + l.ms, 0));
   }
   const names = layoutNames(page, current);
+  const activeLine = names[selected] ? objectLine(selected, current) : current;
+  const bubbleKey = dialogueKey(page, "bubble", activeLine);
+  const deletion = names[selected] ? deletionFor(page, selected, current) : null;
+  function deleteSelection() {
+    if (!deletion || busy || playing || writer) return;
+    if (deletion.reason) {
+      fail(deletion.reason);
+      return;
+    }
+    edit(deletion.run);
+    if (deletion.time != null) seek(deletion.time);
+    select("");
+  }
+  const canCopy = !!names[selected] && !page.hidden?.includes(groupKey(selected));
+  const pasteBlocked =
+    clipboard?.kind === "bubble" &&
+    (page.locked?.includes("bubble") || page.hidden?.includes("bubble"));
+  function copySelection(cut = false) {
+    if (cut && !deletion?.run) {
+      if (deletion?.reason) fail(deletion.reason);
+      return;
+    }
+    const object = copyObject(page, selected, current);
+    if (!object) return;
+    setClipboard({ ...object, label: names[selected] });
+    if (cut) deleteSelection();
+    else fail("");
+    notify((cut ? "已剪切" : "已复制") + names[selected] + "，可切换分格粘贴");
+  }
+  function pasteSelection() {
+    if (!clipboard) return;
+    if (pasteBlocked) {
+      fail("请先显示并解锁目标格的气泡图层");
+      return;
+    }
+    let result;
+    edit((p) => {
+      result = pasteObject(p, clipboard, current);
+    });
+    select(
+      result.key === "bubble"
+        ? dialogueKey(
+            page,
+            "bubble",
+            page.lines.length === 1 && !page.lines[0].text.trim() ? 0 : current + 1,
+          )
+        : result.key,
+    );
+    if (result.time != null) seek(result.time);
+    const speaker =
+      result.speaker != null && clipboard.value.style !== "旁白"
+        ? " · " + nameOf(page.cast[result.speaker], result.speaker)
+        : "";
+    notify("已粘贴到第 " + (index + 1) + " 格" + speaker);
+  }
+  const onShortcut = useEffectEvent((event) => {
+    const cmd = shortcut(event);
+    if (!cmd || !ready || busy || writer || playing) return;
+    const el = event.target;
+    if (
+      !(el instanceof HTMLElement) ||
+      el.isContentEditable ||
+      el.closest('input,textarea,select:not([data-object-picker]),[role="textbox"],dialog') ||
+      document.querySelector("dialog[open]") ||
+      (el !== document.body && !el.closest("main.comic"))
+    )
+      return;
+    if ((cmd === "copy" || cmd === "cut") && (!canCopy || !window.getSelection()?.isCollapsed))
+      return;
+    if ((cmd === "paste" && !clipboard) || (cmd === "delete" && !deletion)) return;
+    event.preventDefault();
+    switch (cmd) {
+      case "delete":
+        deleteSelection();
+        break;
+      case "copy":
+        copySelection();
+        break;
+      case "cut":
+        copySelection(true);
+        break;
+      case "paste":
+        pasteSelection();
+        break;
+      case "undo":
+        travel(undo, redo);
+        break;
+      case "redo":
+        travel(redo, undo);
+        break;
+    }
+  });
+  useEffect(() => {
+    const handle = (e) => onShortcut(e);
+    window.addEventListener("keydown", handle);
+    return () => window.removeEventListener("keydown", handle);
+  }, []);
   function addActor(source, save = false) {
     const n = page.cast.length;
     const scale = 0.7;
@@ -519,12 +673,53 @@ export default function Comics() {
           漫画工作台
         </a>
         <span className="save">{ready ? "本地草稿" : "加载中"}</span>
-        <Icon name="撤销" disabled={!undo.current.length} onClick={() => travel(undo, redo)}>
+        <Icon
+          name="撤销"
+          title="撤销 · ⌘ / Ctrl + Z"
+          aria-keyshortcuts="Meta+Z Control+Z"
+          disabled={!undo.current.length}
+          onClick={() => travel(undo, redo)}
+        >
           <RiArrowGoBackLine />
         </Icon>
-        <Icon name="重做" disabled={!redo.current.length} onClick={() => travel(redo, undo)}>
+        <Icon
+          name="重做"
+          title="重做 · ⌘ / Ctrl + Shift + Z 或 Ctrl + Y"
+          aria-keyshortcuts="Meta+Shift+Z Control+Shift+Z Control+Y"
+          disabled={!redo.current.length}
+          onClick={() => travel(redo, undo)}
+        >
           <RiArrowGoForwardLine />
         </Icon>
+        <div className="comic-clipboard" role="group" aria-label="画布剪贴板">
+          <Icon
+            name="复制选中对象"
+            title="复制选中对象 · ⌘ / Ctrl + C"
+            aria-keyshortcuts="Meta+C Control+C"
+            disabled={!canCopy || busy || playing}
+            onClick={() => copySelection()}
+          >
+            <RiFileCopyLine />
+          </Icon>
+          <Icon
+            name="剪切选中对象"
+            title="剪切选中对象 · ⌘ / Ctrl + X"
+            aria-keyshortcuts="Meta+X Control+X"
+            disabled={!deletion?.run || busy || playing}
+            onClick={() => copySelection(true)}
+          >
+            <RiScissorsLine />
+          </Icon>
+          <Icon
+            name="粘贴到当前格"
+            title={"粘贴到当前格 · ⌘ / Ctrl + V" + (clipboard ? " · " + clipboard.label : "")}
+            aria-keyshortcuts="Meta+V Control+V"
+            disabled={!clipboard || busy || playing || pasteBlocked}
+            onClick={pasteSelection}
+          >
+            <RiClipboardLine />
+          </Icon>
+        </div>
         <div className="gap" />
         <button onClick={() => file.current.click()}>导入系列</button>
         <input hidden ref={file} type="file" accept=".json" onChange={restore} />
@@ -542,6 +737,11 @@ export default function Comics() {
       {error && (
         <div role="alert" onClick={() => fail("")}>
           {error} ×
+        </div>
+      )}
+      {notice && !error && (
+        <div role="status" className="comic-notice">
+          {notice.text}
         </div>
       )}
       <aside className="books">
@@ -657,6 +857,7 @@ export default function Comics() {
               b.episodes.splice(episode, 1);
               d.episode = d.index = 0;
             });
+            select("");
             seek(0);
           }}
         >
@@ -674,6 +875,7 @@ export default function Comics() {
             第 {index + 1} / {pages.length} 格
           </small>
           <select
+            data-object-picker=""
             aria-label="画布对象"
             value={names[selected] ? selected : ""}
             onChange={(e) => chooseObject(e.target.value)}
@@ -696,6 +898,17 @@ export default function Comics() {
           >
             复位
           </button>
+          <Icon
+            name="删除选中对象"
+            title={
+              deletion?.reason ?? (deletion?.label ?? "删除选中对象") + " · Delete / Backspace"
+            }
+            aria-keyshortcuts="Delete Backspace"
+            disabled={!deletion?.run || busy || playing}
+            onClick={deleteSelection}
+          >
+            <RiDeleteBin6Line />
+          </Icon>
           <button onClick={() => openStudio(true)}>精修本格 ↗</button>
         </div>
         <div className="cinema">
@@ -774,6 +987,7 @@ export default function Comics() {
             max={total - 1}
             onChange={(e) => {
               play(false);
+              select("");
               position(+e.target.value);
             }}
           />
@@ -826,6 +1040,7 @@ export default function Comics() {
                   e.panels.splice(index, 1);
                   d.index = Math.min(index, e.panels.length - 1);
                 });
+                select("");
                 seek(0);
               }}
             >
@@ -850,7 +1065,7 @@ export default function Comics() {
             <div className="reel">
               {pages.map((p, i) => (
                 <button key={i} aria-pressed={i === index} onClick={() => navigate({ index: i })}>
-                  <Stage small page={p} time={p.lines[0].ms * 0.4} />
+                  <Stage small page={p} time={printTime(p)} />
                   <span>
                     {String(i + 1).padStart(2, "0")}
                     <small>{sec(duration(p))}</small>
@@ -871,7 +1086,36 @@ export default function Comics() {
         </div>
         {tab === "台词" && (
           <>
-            {page.lines.length > 1 && (
+            <h3>对白展示</h3>
+            <div className="comic-dialogue-modes" role="group" aria-label="对白展示方式">
+              {["static", "sequence", "accumulate"].map((mode) => (
+                <button
+                  key={mode}
+                  aria-pressed={(page.dialogueMode ?? "sequence") === mode}
+                  onClick={() => {
+                    if ((page.dialogueMode ?? "sequence") === mode) return;
+                    edit((p) => {
+                      p.dialogueMode = mode;
+                    });
+                    select("");
+                    if (mode === "accumulate") focusLine(page.lines.length - 1);
+                  }}
+                >
+                  {dialogueModes[mode]}
+                </button>
+              ))}
+            </div>
+            <p>
+              {page.dialogueMode === "static"
+                ? "全部气泡同时显示。双列和长图每格输出一幅。"
+                : page.dialogueMode === "accumulate"
+                  ? "每句出现后保留到本格结束。双列导出显示完整对话。"
+                  : "按停留时长逐句切换，上一句自动收起。"}
+            </p>
+            {multi(page) && (
+              <p>拖动气泡移动，拖四角缩放，橙色圆点调整尾部。点击台词序号可选中对应气泡。</p>
+            )}
+            {page.lines.length > 1 && !multi(page) && (
               <label>
                 双列导出显示的台词
                 <select
@@ -945,13 +1189,21 @@ export default function Comics() {
               <div
                 key={i}
                 className="speech"
-                data-current={i === current}
+                data-current={i === activeLine}
                 onFocus={() => {
-                  if (i !== current) focusLine(i);
+                  if (i !== current || i !== activeLine) focusLine(i);
                 }}
               >
                 <div className="row">
-                  <button onClick={() => focusLine(i)}>{i + 1}</button>
+                  <button
+                    title={"定位第 " + (i + 1) + " 句气泡"}
+                    onClick={() => {
+                      focusLine(i);
+                      if (l.text.trim()) chooseObject(dialogueKey(page, "bubble", i));
+                    }}
+                  >
+                    {i + 1}
+                  </button>
                   <select
                     aria-label="说话角色"
                     disabled={l.style === "旁白"}
@@ -1017,6 +1269,7 @@ export default function Comics() {
                   <button
                     disabled={!i}
                     onClick={() => {
+                      select("");
                       edit((p) => moveLine(p, i, i - 1));
                       focusLine(i - 1);
                     }}
@@ -1026,6 +1279,7 @@ export default function Comics() {
                   <button
                     disabled={i === page.lines.length - 1}
                     onClick={() => {
+                      select("");
                       edit((p) => moveLine(p, i, i + 1));
                       seek(
                         page.lines.slice(0, i).reduce((s, l) => s + l.ms, 0) + page.lines[i + 1].ms,
@@ -1039,6 +1293,7 @@ export default function Comics() {
                     disabled={page.lines.length === 1}
                     onClick={() => {
                       edit((p) => moveLine(p, i, null));
+                      select("");
                       seek(0);
                     }}
                   >
@@ -1050,6 +1305,7 @@ export default function Comics() {
             <button
               className="wide"
               onClick={() => {
+                select("");
                 edit((p) => p.lines.push(line("", nextSpeaker(p, p.lines.at(-1).speaker))));
                 seek(duration(page));
               }}
@@ -1057,21 +1313,33 @@ export default function Comics() {
               ＋ 添加台词
             </button>
             <label>
-              文字大小 · {page.font} px
+              文字大小 · {page.lines[activeLine].font ?? page.font} px
               <input
                 type="range"
                 min="26"
                 max="64"
-                value={page.font}
-                onChange={(e) => edit((p) => (p.font = +e.target.value))}
+                value={page.lines[activeLine].font ?? page.font}
+                onChange={(e) =>
+                  edit((p) => {
+                    const owner =
+                      multi(p) || p.lines[activeLine].font != null ? p.lines[activeLine] : p;
+                    owner.font = +e.target.value;
+                  })
+                }
               />
             </label>
             <label>
               文字颜色
               <input
                 type="color"
-                value={page.ink}
-                onChange={(e) => edit((p) => (p.ink = e.target.value))}
+                value={page.lines[activeLine].ink ?? page.ink}
+                onChange={(e) =>
+                  edit((p) => {
+                    const owner =
+                      multi(p) || p.lines[activeLine].ink != null ? p.lines[activeLine] : p;
+                    owner.ink = e.target.value;
+                  })
+                }
               />
             </label>
           </>
@@ -1287,8 +1555,8 @@ export default function Comics() {
               智能吸附 · {snap ? "开" : "关"}
             </button>
             <p>拖动时自动对齐画布和对象的边缘或中心。按住 Alt 暂停吸附。</p>
-            {names.bubble && page.lines[current].style !== "旁白" && (
-              <button className="wide" onClick={() => chooseObject("bubble")}>
+            {names[bubbleKey] && page.lines[activeLine].style !== "旁白" && (
+              <button className="wide" onClick={() => chooseObject(bubbleKey)}>
                 调整气泡尾部 · 拖动橙色圆点
               </button>
             )}
@@ -1313,7 +1581,7 @@ export default function Comics() {
               <div key={i} className="row">
                 <input
                   aria-label={"自由文字 " + (i + 1)}
-                  maxLength={32}
+                  maxLength={100}
                   value={l.text}
                   onFocus={() => chooseObject("label" + i)}
                   onChange={(e) => edit((p) => (p.labels[i].text = e.target.value))}
@@ -1366,7 +1634,7 @@ export default function Comics() {
             </div>
             <h3>制作与导出</h3>
             <p>
-              双列漫画每格选一句台词。长图按台词顺序逐格排版。要调整关键帧、并行动作或导出
+              双列漫画按对白模式定格。长图中静态对白每格一幅，逐句与累积模式按台词展开。要调整关键帧、并行动作或导出
               MP4，可将篇章送到制作台。
             </p>
             <button className="wide" onClick={() => exportFile("project")}>

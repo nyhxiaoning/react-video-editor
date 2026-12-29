@@ -10,6 +10,7 @@ export function blankPanel(p) {
     ),
     bg: p.bg,
     comicStyle: p.comicStyle,
+    dialogueMode: p.dialogueMode,
     scene: p.scene,
     ink: p.ink,
     font: p.font,
@@ -22,7 +23,18 @@ export function fourPanels(template) {
   while (panels.length < 4) panels.push(blankPanel(panels.at(-1)));
   return { title: template.title, panels };
 }
+export function stripTimes(p) {
+  if (p.dialogueMode === "static") return [printTime(p)];
+  let t = 0;
+  return p.lines.map((l) => {
+    const sample = t + l.ms * 0.45;
+    t += l.ms;
+    return sample;
+  });
+}
 export function printTime(p) {
+  if (p.dialogueMode === "accumulate")
+    return p.lines.reduce((sum, line) => sum + line.ms, 0) - p.lines.at(-1).ms * 0.6;
   const i =
     Number.isInteger(p.printLine) && p.printLine >= 0 && p.printLine < p.lines.length
       ? p.printLine
